@@ -12,7 +12,10 @@
     --sub: #6b7280;
     --line: #e5e7eb;
     --primary: #2563eb;
+    --primary-hover: #1d4ed8;
     --primary-soft: #dbeafe;
+    --rise: #0284c7;
+    --rise-soft: #e0f2fe;
     --ok: #16a34a;
     --ok-soft: #dcfce7;
     --ng: #dc2626;
@@ -24,22 +27,40 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0f172a; --card: #1e293b; --text: #e5e7eb; --sub: #94a3b8; --line: #334155;
-      --primary: #60a5fa; --primary-soft: #1e3a5f; --ok: #4ade80; --ok-soft: #14532d;
+      --primary: #60a5fa; --primary-hover: #93c5fd; --primary-soft: #1e3a5f;
+      --rise: #38bdf8; --rise-soft: #0c4a6e;
+      --ok: #4ade80; --ok-soft: #14532d;
       --ng: #f87171; --ng-soft: #4c1d1d; --warn: #fbbf24; --warn-soft: #4a3510; --hl: #6b5310;
     }
   }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "YuGothic", sans-serif;
     line-height: 1.6; -webkit-tap-highlight-color: transparent;
   }
+  :where(button, select, input, textarea, summary):focus-visible {
+    outline: 2.5px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
   .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 96px; }
-  header h1 { font-size: 1.3rem; margin: 8px 0 2px; }
-  header p { margin: 0; color: var(--sub); font-size: .85rem; }
+  header h1 { font-size: 1.35rem; margin: 8px 0 2px; }
+  header p { margin: 0; color: var(--sub); font-size: .86rem; }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 16px; margin-top: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
   }
   .card h2 { font-size: 1rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
   .step {
@@ -56,45 +77,70 @@
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .between { justify-content: space-between; }
   .muted { color: var(--sub); font-size: .8rem; }
+  .text-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
   .engine { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .engine label {
     border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer;
-    display: block; background: var(--card);
+    display: block; background: var(--card); transition: border-color .15s, background-color .15s;
   }
-  .engine input { display: none; }
+  .engine input { position: absolute; opacity: 0; pointer-events: none; }
   .engine label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+  .engine label:has(input:focus-visible) { outline: 2.5px solid var(--primary); outline-offset: 2px; }
   .engine b { display: block; font-size: .92rem; }
   .engine span { font-size: .75rem; color: var(--sub); }
-  .voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+
+  .voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 8px; margin-top: 12px; }
   .voice {
-    border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; cursor: pointer;
-    background: var(--card); display: flex; align-items: center; gap: 8px; text-align: left; color: var(--text);
-    font: inherit;
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 8px 6px 10px;
+    background: var(--card); display: flex; align-items: center; gap: 6px; color: var(--text);
+    transition: border-color .15s, background-color .15s;
   }
   .voice.sel { border-color: var(--primary); background: var(--primary-soft); }
-  .voice .meta { flex: 1; min-width: 0; }
+  .voice-pick {
+    flex: 1; min-width: 0; border: none; background: transparent; color: inherit;
+    font: inherit; text-align: left; padding: 2px 0; cursor: pointer;
+  }
   .voice .name { font-weight: 700; font-size: .92rem; }
   .voice .tag { font-size: .72rem; color: var(--sub); }
   .voice .star { color: var(--warn); font-size: .72rem; font-weight: 700; }
   .voice .try {
     border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 50%;
-    width: 32px; height: 32px; flex-shrink: 0; font-size: .8rem; cursor: pointer;
+    width: 34px; height: 34px; flex-shrink: 0; font-size: .8rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
   }
+  .voice .try:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+
   .group-title { font-size: .8rem; color: var(--sub); margin: 12px 0 0; font-weight: 700; }
   select {
     width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); font-size: .95rem; margin-top: 10px;
+    background: var(--bg); color: var(--text); font-size: .95rem; margin-top: 6px;
   }
+  .field-label { display: block; font-size: .9rem; margin-top: 12px; font-weight: 600; }
+  .intonation-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .intonation-opts label {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 8px; cursor: pointer;
+    display: block; background: var(--card); text-align: center; transition: border-color .15s, background-color .15s;
+  }
+  .intonation-opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .intonation-opts label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+  .intonation-opts label:has(input:focus-visible) { outline: 2.5px solid var(--primary); outline-offset: 2px; }
+  .intonation-opts b { display: block; font-size: .84rem; }
+  .intonation-opts span { display: block; font-size: .7rem; color: var(--sub); line-height: 1.25; margin-top: 2px; }
+
   .slider { margin-top: 12px; }
   .slider .row { justify-content: space-between; font-size: .9rem; }
-  input[type=range] { width: 100%; accent-color: var(--primary); }
+  input[type=range] { width: 100%; accent-color: var(--primary); cursor: pointer; }
   .btn {
     border: none; border-radius: 12px; padding: 12px 16px; font-size: 1rem; font-weight: 700;
     cursor: pointer; background: var(--primary); color: #fff; font-family: inherit;
+    transition: opacity .15s, background-color .15s, border-color .15s;
   }
+  .btn:hover:not(:disabled) { background: var(--primary-hover); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn.sub { background: var(--card); color: var(--text); border: 1.5px solid var(--line); }
+  .btn.sub { background: var(--card); color: var(--text); border: 1.5px solid var(--line); font-weight: 600; }
+  .btn.sub:hover:not(:disabled) { background: var(--bg); border-color: var(--sub); }
   .btn.ng { background: var(--ng); }
+  .btn.ng:hover:not(:disabled) { opacity: .9; background: var(--ng); }
   .btn.wide { width: 100%; }
   .btn.sm { padding: 6px 10px; font-size: .8rem; border-radius: 8px; }
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -104,14 +150,59 @@
   .status.err { color: var(--ng); }
   .status.ok { color: var(--ok); }
   audio { width: 100%; margin-top: 12px; }
-  .sentences { margin-top: 12px; max-height: 320px; overflow-y: auto; }
-  .sent {
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; padding: 6px 8px; border-radius: 8px;
-    cursor: pointer; font-size: .95rem; display: flex; gap: 8px;
+
+  .practice-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
   }
-  .sent .no { color: var(--sub); font-size: .75rem; min-width: 1.6em; padding-top: 3px; }
+  .chip-btn {
+    border: 1.5px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 99px; padding: 5px 11px; font-size: .78rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .chip-btn:hover:not(:disabled) { border-color: var(--primary); }
+  .chip-btn[aria-pressed="true"] {
+    background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+  }
+
+  .sentences { margin-top: 10px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+  .sent {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; padding: 6px 8px; border-radius: 9px;
+    font-size: .95rem; display: flex; align-items: flex-start; gap: 8px;
+    border: 1px solid transparent; transition: background-color .12s;
+  }
+  .sent:hover { background: var(--bg); }
+  .sent .no { color: var(--sub); font-size: .76rem; min-width: 1.6em; padding-top: 3px; font-family: inherit; user-select: none; }
+  .sent-play {
+    flex: 1; min-width: 0; border: none; background: transparent; color: inherit;
+    font: inherit; text-align: left; padding: 0; cursor: pointer; line-height: 1.5;
+  }
+  .sentences.masked .sent-play {
+    filter: blur(5px);
+    transition: filter .15s;
+  }
+  .sentences.masked .sent-play:hover,
+  .sentences.masked .sent-play:focus-visible {
+    filter: none;
+  }
   .sent.now { background: var(--hl); }
-  .sent.done .no { color: var(--ok); }
+  .sent.done .no { color: var(--ok); font-weight: 700; }
+
+  .tone-btn {
+    flex-shrink: 0; border: 1px solid var(--line); border-radius: 99px;
+    padding: 2px 8px; min-height: 26px; font-size: .73rem; font-weight: 700;
+    cursor: pointer; background: var(--bg); color: var(--sub);
+    font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
+    display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;
+  }
+  .tone-btn:hover { border-color: var(--primary); color: var(--text); }
+  .tone-btn.rise {
+    background: var(--rise-soft); border-color: var(--rise); color: var(--rise);
+  }
+  .tone-btn.manual {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
   .note {
     font-size: .8rem; border-radius: 10px; padding: 10px 12px; margin-top: 10px;
     background: var(--warn-soft); color: var(--text);
@@ -130,8 +221,9 @@
     border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer;
     display: block; background: var(--card); font-size: .85rem;
   }
-  .ocr-mode input { display: none; }
+  .ocr-mode input { position: absolute; opacity: 0; pointer-events: none; }
   .ocr-mode label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+  .ocr-mode label:has(input:focus-visible) { outline: 2.5px solid var(--primary); outline-offset: 2px; }
   .ocr-mode b { display: block; font-size: .88rem; }
   .ocr-mode span { font-size: .72rem; color: var(--sub); line-height: 1.3; display: block; margin-top: 2px; }
   .crop {
@@ -149,132 +241,173 @@
   .check { display: flex; gap: 6px; align-items: center; font-size: .85rem; margin-top: 6px; cursor: pointer; }
   .check input { accent-color: var(--primary); width: 18px; height: 18px; }
   footer { text-align: center; color: var(--sub); font-size: .72rem; margin-top: 24px; }
+  @media (max-width: 480px) {
+    .intonation-opts { grid-template-columns: 1fr; }
+    .intonation-opts label { text-align: left; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>🔊 英語ネイティブ音声メーカー</h1>
-    <p>英文を貼り付けて、声を選ぶだけ。ネイティブの音声を無料で作って、MP3で保存できます。</p>
+    <p>英文を貼り付けて、声を選ぶだけ。疑問文の語尾イントネーションも自然に再現し、MP3で保存できます。</p>
   </header>
 
-  <div class="card help">
-    <h2>使い方</h2>
-    <ol>
-      <li>英文を貼り付けます。自分で書いたライティングのプリントや教科書は「📷 写真で読み取る」で撮影すると、英文を自動で読み取れます。</li>
-      <li>「AI音声」か「ブラウザ音声」を選び、声を選びます（▶で試聴できます）。</li>
-      <li>「音声を作る」を押すと、1文ずつ音声が作られます。</li>
-      <li>できあがったら再生したり、MP3・WAVで保存したりできます。</li>
-    </ol>
-    <div class="note info">AI音声は初回だけ音声モデル（約90MB）を読み込むので、1〜2分かかります。Wi-Fiにつないでから使ってください。2回目からはすぐに使えます。</div>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">1</span>英文を入力</h2>
-    <div class="src-btns">
-      <button class="btn sub" id="camBtn">📷 写真で読み取る</button>
-      <button class="btn sub" id="imgBtn">🖼️ 画像を選ぶ</button>
+  <main>
+    <div class="card help">
+      <h2>使い方</h2>
+      <ol>
+        <li>英文を貼り付けます。自分で書いたライティングのプリントや教科書は「📷 写真で読み取る」で撮影すると、英文を自動で読み取れます。</li>
+        <li>「AI音声」か「ブラウザ音声」を選び、声を選びます（▶で試聴できます）。</li>
+        <li>「音声を作る」を押すと、Yes/No疑問文（↗）やWH疑問文（↘）の語尾も自動判別して自然な音声が作られます。</li>
+        <li>文ごとの「↗ 上がる / ↘ 下がる」ボタンをタップして、語尾の上げ下げを1文ずつ手動で切り替えることもできます。</li>
+      </ol>
+      <div class="note info">AI音声は初回だけ音声モデル（約90MB）を読み込むので、1〜2分かかります。Wi-Fiにつないでから使ってください。2回目からはすぐに使えます。</div>
     </div>
-    <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
-    <input type="file" id="imgInput" accept="image/*" class="hidden">
 
-    <div class="ocr-box hidden" id="ocrBox">
-      <div class="ocr-mode">
-        <label>
-          <input type="radio" name="ocrType" value="gemini" checked>
-          <b>✍️ 手書き・プリント高精度（AI）</b>
-          <span>手書きの英作文やワークシートをAIが正確に読み取ります（イラストや罫線は自動で無視します）</span>
-        </label>
-        <label>
-          <input type="radio" name="ocrType" value="printed">
-          <b>📖 教科書・活字（オフライン）</b>
-          <span>印刷された英文を端末内だけで読み取ります</span>
-        </label>
+    <div class="card">
+      <h2><span class="step">1</span>英文を入力</h2>
+      <div class="src-btns">
+        <button type="button" class="btn sub" id="camBtn">📷 写真で読み取る</button>
+        <button type="button" class="btn sub" id="imgBtn">🖼️ 画像を選ぶ</button>
+      </div>
+      <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="imgInput" accept="image/*" class="hidden">
+
+      <div class="ocr-box hidden" id="ocrBox">
+        <div class="ocr-mode">
+          <label>
+            <input type="radio" name="ocrType" value="gemini" checked>
+            <b>✍️ 手書き・プリント高精度（AI）</b>
+            <span>手書きの英作文やワークシートをAIが正確に読み取ります（イラストや罫線は自動で無視します）</span>
+          </label>
+          <label>
+            <input type="radio" name="ocrType" value="printed">
+            <b>📖 教科書・活字（オフライン）</b>
+            <span>印刷された英文を端末内だけで読み取ります</span>
+          </label>
+        </div>
+
+        <div class="ocr-tools">
+          <span class="muted" id="cropGuide">読み取りたい部分を指で囲めます（そのまま全体を読み取っても、AIが手書きの英文だけを自動で抜き出します）。</span>
+          <button type="button" class="btn sub sm" id="rotBtn">🔄 写真を90°回転</button>
+        </div>
+
+        <div class="crop" id="crop"><img id="ocrImg" alt="読み取る写真"><div class="sel hidden" id="cropSel"></div></div>
+
+        <label class="check" id="spellCheckWrap"><input type="checkbox" id="ocrFixSpell">手書きのスペルミス（綴りの間違い）を自動で直して読み取る</label>
+        <label class="check"><input type="checkbox" id="ocrAppend">今の英文の後ろに追加する（チェックなし＝置き換え）</label>
+
+        <div class="ocr-actions">
+          <button type="button" class="btn" id="ocrRun">🔍 読み取る</button>
+          <button type="button" class="btn sub" id="ocrCancel">やめる</button>
+        </div>
+        <div class="progress"><div id="ocrBar"></div></div>
       </div>
 
-      <div class="ocr-tools">
-        <span class="muted" id="cropGuide">読み取りたい部分を指で囲めます（そのまま全体を読み取っても、AIが手書きの英文だけを自動で抜き出します）。</span>
-        <button type="button" class="btn sub sm" id="rotBtn">🔄 写真を90°回転</button>
+      <div class="status" id="ocrStatus" role="status" aria-live="polite"></div>
+      <label for="text" class="visually-hidden">読み上げる英文</label>
+      <textarea id="text" placeholder="ここに英文を貼り付けてください。&#10;例: Do you like music? What kind of music do you listen to?" spellcheck="false"></textarea>
+      <div class="row between" style="margin-top:6px">
+        <span class="muted" id="count">0 文字 / 0 文</span>
+        <div class="text-tools">
+          <button type="button" class="btn sub sm" id="sampleBtn" title="イントネーション確認用の例文を入れます">📝 例文を試す</button>
+          <button type="button" class="btn sub sm" id="formatBtn" title="全角の記号・英数字や不自然な改行をきれいに整えます">✨ 記号・改行を整える</button>
+          <button type="button" class="btn sub sm" id="clearBtn">クリア</button>
+        </div>
+      </div>
+      <div class="note hidden" id="jpWarn">日本語などの英語以外の文字が含まれています。英語の音声では正しく読めないため、英文だけにしてください。</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>声と読み方を選ぶ</h2>
+      <div class="engine" role="radiogroup" aria-label="音声エンジンの選択">
+        <label><input type="radio" name="engine" value="ai" checked><b>🎙️ AI音声（高品質）</b><span>自然なネイティブ音声。MP3保存できます</span></label>
+        <label><input type="radio" name="engine" value="browser"><b>💻 ブラウザ音声</b><span>すぐに再生できます。保存はできません</span></label>
       </div>
 
-      <div class="crop" id="crop"><img id="ocrImg" alt="読み取る写真"><div class="sel hidden" id="cropSel"></div></div>
+      <div id="aiVoices"></div>
 
-      <label class="check" id="spellCheckWrap"><input type="checkbox" id="ocrFixSpell">手書きのスペルミス（綴りの間違い）を自動で直して読み取る</label>
-      <label class="check"><input type="checkbox" id="ocrAppend">今の英文の後ろに追加する（チェックなし＝置き換え）</label>
-
-      <div class="ocr-actions">
-        <button class="btn" id="ocrRun">🔍 読み取る</button>
-        <button class="btn sub" id="ocrCancel">やめる</button>
+      <div id="browserVoices" class="hidden">
+        <label for="browserVoiceSel" class="visually-hidden">ブラウザ音声の種類</label>
+        <select id="browserVoiceSel"></select>
+        <div class="note">ブラウザ音声の声の種類と音質は、使っている端末によって変わります。この方式ではファイルとして保存できません。保存したいときはAI音声を使ってください。</div>
       </div>
-      <div class="progress"><div id="ocrBar"></div></div>
+
+      <div id="intonationBox">
+        <span class="field-label">疑問文のイントネーション（語尾の上げ下げ）</span>
+        <div class="intonation-opts" role="radiogroup" aria-label="疑問文のイントネーション">
+          <label>
+            <input type="radio" name="intonation" value="auto" checked>
+            <b>↗ 自動（おすすめ）</b>
+            <span>Yes/No疑問文などの語尾を自然に上げます</span>
+          </label>
+          <label>
+            <input type="radio" name="intonation" value="strong">
+            <b>⤴ はっきり上げる</b>
+            <span>音読・聞き取り練習向けにしっかり上げます</span>
+          </label>
+          <label>
+            <input type="radio" name="intonation" value="off">
+            <b>ー オフ（元のまま）</b>
+            <span>AIモデルの出力をそのまま使います</span>
+          </label>
+        </div>
+        <div class="muted" style="margin-top:4px">※ What / Where などのWH疑問文や「A or B?」の選択疑問文は自動で語尾が下がります（下の文リストで1文ずつ切り替えもできます）。</div>
+      </div>
+
+      <div class="slider">
+        <div class="row"><label for="speed">話す速さ</label><b id="speedVal">1.0 倍</b></div>
+        <input type="range" id="speed" min="0.5" max="1.5" step="0.1" value="1">
+      </div>
+      <div class="slider">
+        <div class="row"><label for="pause">文と文の間（ポーズ）</label><b id="pauseVal">0.5 秒</b></div>
+        <input type="range" id="pause" min="0" max="5" step="0.5" value="0.5">
+        <div class="muted">リピーティングやディクテーションの音源には、2〜3秒くらいがおすすめです。</div>
+      </div>
+      <div class="slider">
+        <div class="row"><label for="repeat">くり返し回数（1文ごと）</label><b id="repeatVal">1 回</b></div>
+        <input type="range" id="repeat" min="1" max="3" step="1" value="1">
+      </div>
+
+      <details id="advanced">
+        <summary>くわしい設定（AI音声）</summary>
+        <label for="device" class="visually-hidden">AI音声の動作モード</label>
+        <select id="device">
+          <option value="wasm">標準モード（約90MB・どの端末でも動きます）</option>
+          <option value="webgpu">高速モード（約330MB・GPU対応のPCのみ）</option>
+        </select>
+        <div class="muted" style="margin-top:6px">高速モードは Chrome / Edge の新しいパソコンで速くなります。動かないときは標準モードに戻してください。</div>
+      </details>
     </div>
 
-    <div class="status" id="ocrStatus"></div>
-    <textarea id="text" placeholder="ここに英文を貼り付けてください。&#10;例: Life is like a box of chocolates. You never know what you're gonna get." spellcheck="false"></textarea>
-    <div class="row between">
-      <span class="muted" id="count">0 文字 / 0 文</span>
-      <button class="btn sub" id="clearBtn" style="padding:6px 12px;font-size:.8rem">クリア</button>
+    <div class="card">
+      <h2><span class="step">3</span>音声を作る・練習・保存する</h2>
+      <button type="button" class="btn wide" id="genBtn">▶ 音声を作る</button>
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+      <div class="status" id="status" role="status" aria-live="polite">準備ができています。</div>
+
+      <audio id="player" controls class="hidden" aria-label="作成した英語音声プレーヤー"></audio>
+
+      <div class="actions" id="dlBox">
+        <button type="button" class="btn sub" id="mp3Btn" disabled>⬇ MP3で保存</button>
+        <button type="button" class="btn sub" id="wavBtn" disabled>⬇ WAVで保存</button>
+      </div>
+
+      <div class="practice-bar hidden" id="practiceBar">
+        <button type="button" class="chip-btn" id="loopBtn" aria-pressed="false" title="音声全体をくり返し再生します">🔁 ループ再生</button>
+        <button type="button" class="chip-btn" id="stepStopBtn" aria-pressed="false" title="1文読み上げるごとに一時停止します（リピーティング・書き取り練習に便利）">⏸ 1文ずつ止める</button>
+        <button type="button" class="chip-btn" id="maskBtn" aria-pressed="false" title="英文をぼかして隠します（シャドーイング・ディクテーション練習に便利）">🙈 英文を隠す</button>
+      </div>
+
+      <div class="sentences" id="sentences" lang="en"></div>
+      <div class="muted" id="sentHint"></div>
     </div>
-    <div class="note hidden" id="jpWarn">日本語などの英語以外の文字が含まれています。英語の音声では正しく読めないため、英文だけにしてください。</div>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">2</span>声を選ぶ</h2>
-    <div class="engine">
-      <label><input type="radio" name="engine" value="ai" checked><b>🎙️ AI音声（高品質）</b><span>自然なネイティブ音声。MP3保存できます</span></label>
-      <label><input type="radio" name="engine" value="browser"><b>💻 ブラウザ音声</b><span>すぐに再生できます。保存はできません</span></label>
-    </div>
-
-    <div id="aiVoices"></div>
-
-    <div id="browserVoices" class="hidden">
-      <select id="browserVoiceSel"></select>
-      <div class="note">ブラウザ音声の声の種類と音質は、使っている端末によって変わります。この方式ではファイルとして保存できません。保存したいときはAI音声を使ってください。</div>
-    </div>
-
-    <div class="slider">
-      <div class="row"><span>話す速さ</span><b id="speedVal">1.0 倍</b></div>
-      <input type="range" id="speed" min="0.5" max="1.5" step="0.1" value="1">
-    </div>
-    <div class="slider">
-      <div class="row"><span>文と文の間（ポーズ）</span><b id="pauseVal">0.5 秒</b></div>
-      <input type="range" id="pause" min="0" max="5" step="0.5" value="0.5">
-      <div class="muted">リピーティングやディクテーションの音源には、2〜3秒くらいがおすすめです。</div>
-    </div>
-    <div class="slider">
-      <div class="row"><span>くり返し回数（1文ごと）</span><b id="repeatVal">1 回</b></div>
-      <input type="range" id="repeat" min="1" max="3" step="1" value="1">
-    </div>
-
-    <details id="advanced">
-      <summary>くわしい設定（AI音声）</summary>
-      <select id="device">
-        <option value="wasm">標準モード（約90MB・どの端末でも動きます）</option>
-        <option value="webgpu">高速モード（約330MB・GPU対応のPCのみ）</option>
-      </select>
-      <div class="muted" style="margin-top:6px">高速モードは Chrome / Edge の新しいパソコンで速くなります。動かないときは標準モードに戻してください。</div>
-    </details>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">3</span>音声を作る・保存する</h2>
-    <button class="btn wide" id="genBtn">▶ 音声を作る</button>
-    <div class="progress"><div id="bar"></div></div>
-    <div class="status" id="status">準備ができています。</div>
-
-    <audio id="player" controls class="hidden"></audio>
-
-    <div class="actions" id="dlBox">
-      <button class="btn sub" id="mp3Btn" disabled>⬇ MP3で保存</button>
-      <button class="btn sub" id="wavBtn" disabled>⬇ WAVで保存</button>
-    </div>
-
-    <div class="sentences" id="sentences"></div>
-    <div class="muted" id="sentHint"></div>
-  </div>
+  </main>
 
   <footer>
-    AI音声：Kokoro-82M（Apache-2.0）、文字認識：Gemini Vision (GAS中継) / Tesseract.js（Apache-2.0）
+    AI音声：Kokoro-82M（Apache-2.0）・TD-PSOLA イントネーション補正、文字認識：Gemini Vision (GAS中継) / Tesseract.js（Apache-2.0）
   </footer>
 </div>
 
@@ -290,13 +423,24 @@
   const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
   const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   const OCR_MAX_SIDE = 1800;
-  const OCR_AI_MAX_SIDE = 1600;       // AIに送る写真の最大サイズ（送信量を減らして速くする）
-  const OCR_AI_TIMEOUT_MS = 90000;    // これ以上かかったらあきらめて知らせる
+  const OCR_AI_MAX_SIDE = 1600;
+  const OCR_AI_TIMEOUT_MS = 90000;
   const LAME_URL = 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/dist/lamejs.js';
   const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
   const SAMPLE_RATE = 24000;
+  const LEAD_PAD_SEC = 0.12;   // Bluetoothイヤホン等で最初の単語("Do"など)が欠けるのを防ぐ先頭余白
+  const TRAIL_PAD_SEC = 0.18;  // 文末の余韻が途切れない末尾余白
   const MAX_CHARS = 5000;
-  const SAMPLE_TEXT = 'Hello! This is a sample of my voice. I hope you enjoy learning English.';
+  const SAMPLE_TEXT = 'Hello! This is a sample of my voice. Do you enjoy learning English?';
+  const EXAMPLE_PASSAGE = [
+    'Do you play any sports after school?',
+    'Yes, I belong to the tennis club.',
+    'How often do you practice?',
+    'We practice five days a week.',
+    'Would you like to watch our match on Saturday or Sunday?',
+    "It's going to be sunny this weekend, isn't it?",
+    'Are you ready? Let\'s do our best!'
+  ].join('\n');
 
   const VOICES = [
     { id: 'af_heart',    name: 'Heart',    region: 'us', gender: 'f', best: true },
@@ -325,7 +469,8 @@
       localStorage.setItem(STORE_KEY, JSON.stringify({
         text: $text.value.slice(0, MAX_CHARS * 2), engine: engine(), voice: state.voice,
         browserVoice: $browserVoiceSel.value, speed: $speed.value, pause: $pause.value,
-        repeat: $repeat.value, device: $device.value, ocrType: ocrType()
+        repeat: $repeat.value, device: $device.value, ocrType: ocrType(),
+        intonation: intonationMode()
       }));
     } catch (e) {}
   }
@@ -333,9 +478,11 @@
   const $ = (id) => document.getElementById(id);
   const $text = $('text'), $count = $('count'), $jpWarn = $('jpWarn');
   const $aiVoices = $('aiVoices'), $browserVoices = $('browserVoices'), $browserVoiceSel = $('browserVoiceSel');
+  const $intonationBox = $('intonationBox');
   const $speed = $('speed'), $pause = $('pause'), $repeat = $('repeat'), $device = $('device');
   const $genBtn = $('genBtn'), $bar = $('bar'), $status = $('status'), $player = $('player');
   const $mp3Btn = $('mp3Btn'), $wavBtn = $('wavBtn'), $dlBox = $('dlBox');
+  const $practiceBar = $('practiceBar'), $loopBtn = $('loopBtn'), $stepStopBtn = $('stepStopBtn'), $maskBtn = $('maskBtn');
   const $sentences = $('sentences'), $sentHint = $('sentHint');
   const $cropGuide = $('cropGuide'), $spellCheckWrap = $('spellCheckWrap'), $ocrFixSpell = $('ocrFixSpell');
 
@@ -343,16 +490,24 @@
     voice: 'af_heart',
     busy: false,
     cancel: false,
-    clips: null,
+    rawClips: null,         // Kokoroが出力した加工前の音声波形（イントネーション切替時に即座に再合成するため保持）
+    clips: null,            // イントネーション補正後の音声波形
     clipKey: '',
+    sentences: [],
+    toneOverrides: new Map(), // key: 文テキスト(または index::text) -> 'rise' | 'fall'
     segments: [],
     audioUrl: null,
     mixed: null,
     speaking: false,
+    loop: false,
+    stepStop: false,
+    masked: false,
+    lastStoppedSegIdx: -1,
   };
 
   const engine = () => document.querySelector('input[name=engine]:checked').value;
   const ocrType = () => document.querySelector('input[name=ocrType]:checked').value;
+  const intonationMode = () => document.querySelector('input[name=intonation]:checked').value;
 
   function updateOcrModeUI() {
     const isGemini = ocrType() === 'gemini';
@@ -364,11 +519,48 @@
   }
   document.querySelectorAll('input[name=ocrType]').forEach(r => r.addEventListener('change', updateOcrModeUI));
 
-  // ===== 文の分割 =====
+  // =========================================================================
+  // ===== 英文の正規化・文分割・疑問文イントネーション自動判別 =====
+  // =========================================================================
+
+  // 全角英数字・全角疑問符などを半角に揃える（日本語のかな・漢字はそのまま残して警告判定に使う）
+  function normalizePunctForSplit(str) {
+    return str
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/　/g, ' ')
+      .replace(/？/g, '?')
+      .replace(/！/g, '!')
+      .replace(/．/g, '.')
+      .replace(/，/g, ',')
+      .replace(/：/g, ':')
+      .replace(/；/g, ';')
+      .replace(/[‘’‚‛`´]/g, "'")
+      .replace(/[“”„‟]/g, '"');
+  }
+
+  function tidyEnglishText(raw) {
+    const lines = normalizePunctForSplit(raw).replace(/\r/g, '').split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim());
+    const paras = [];
+    let cur = '';
+    for (const l of lines) {
+      if (!l) { if (cur) { paras.push(cur); cur = ''; } continue; }
+      if (!cur) cur = l;
+      else if (/[A-Za-z]-$/.test(cur) && /^[a-z]/.test(l)) cur = cur.slice(0, -1) + l;
+      // 前の行が文末記号で終わっておらず、次の行が小文字で始まる場合はPDF等の途中改行とみなしてつなぐ
+      else if (!/[.!?]["')\]]*$/.test(cur) && /^[a-z]/.test(l)) cur += ' ' + l;
+      else { paras.push(cur); cur = l; }
+    }
+    if (cur) paras.push(cur);
+    return paras
+      .map(p => p.replace(/\s+([,.;:!?])/g, '$1').replace(/([,.;:!?])([A-Za-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim())
+      .join('\n');
+  }
+
   const ABBR = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|vs|etc|No|Vol|Fig|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|approx|cf)|\b[A-Z]|\b(?:e\.g|i\.e|a\.m|p\.m|U\.S|U\.K))\.$/;
   function splitSentences(text) {
     const result = [];
-    const paragraphs = text.replace(/\r/g, '').split(/\n+/);
+    const norm = normalizePunctForSplit(text).replace(/\r/g, '');
+    const paragraphs = norm.split(/\n+/);
     for (const para of paragraphs) {
       if (!para.trim()) continue;
       const pieces = para.match(/[^.!?]+(?:[.!?]+["'”’)\]]*)?|[.!?]+["'”’)\]]*/g) || [];
@@ -389,6 +581,7 @@
     }
     return result;
   }
+
   function splitLong(s, limit = 280) {
     const out = [];
     while (s.length > limit) {
@@ -408,19 +601,583 @@
     return out;
   }
 
+  // ===== 英語の疑問文イントネーション判別 =====
+  // 1. WH疑問文 (What/Where/When/Who/Whose/Which/Why/How...) → 語尾は下がる (fall ↘)
+  // 2. 選択疑問文 (Would you like coffee or tea? / ... or not?) → 語尾は下がる (fall ↘)
+  // 3. Yes/No疑問文・付加疑問文・平叙疑問文・聞き返し (Do you...? / Really? / ..., isn't it?) → 語尾は上がる (rise ↗)
+  const WH_START_RE = /^(?:(?:excuse\s+me|pardon\s+me|sorry|hey|hi|hello|oh|well|so|and|but|now|then|um|uh|tell\s+me|please\s+tell\s+me|by\s+the\s+way|first(?:\s+of\s+all)?|actually|honestly|seriously|ok(?:ay)?|alright|listen|look)(?:\s+[A-Z][a-z]+)?\s*[,!—-]\s*)*(?:(?:to|for|with|from|in|on|at|by|about|of|into|under|over|after|before|until|since)\s+)?(?:what|where|when|who|whom|whose|which|why|how)\b/i;
+  const YESNO_AUX_RE = /^(?:do|does|did|don't|doesn't|didn't|am|is|are|was|were|isn't|aren't|wasn't|weren't|have|has|had|haven't|hasn't|hadn't|can|could|can't|couldn't|will|would|won't|wouldn't|shall|should|shan't|shouldn't|may|might|must|mustn't|need|ought)\b/i;
+  const OPEN_OR_RE = /\b(?:any\s+\w+\s+or\s+\w+|brothers?\s+or\s+sisters?|sisters?\s+or\s+brothers?|mom\s+or\s+dad|mother\s+or\s+father|parents?\s+or\s+guardians?|friends?\s+or\s+family|family\s+or\s+friends?|more\s+or\s+less|sooner\s+or\s+later|once\s+or\s+twice|one\s+or\s+two|two\s+or\s+three|a\s+day\s+or\s+two|a\s+minute\s+or\s+two|right\s+or\s+wrong|good\s+or\s+bad|true\s+or\s+false|whether\s+.+\s+or)\b/i;
+
+  function isChoiceQuestion(clause) {
+    if (!/\bor\b/i.test(clause)) return false;
+    if (/\bor\s+not$/i.test(clause)) return true;
+    if (OPEN_OR_RE.test(clause)) return false;
+    if (/\b(?:any|anyone|anybody|anything|anywhere|ever)\b/i.test(clause) && /\bor\b/i.test(clause)) {
+      // "Have you ever visited Kyoto or Nara?" / "Do you have any questions or comments?" は Yes/No で答えられる
+      const afterOr = clause.split(/\s+\bor\b\s+/i).pop() || '';
+      if (!/^(?:not|no)\b/i.test(afterOr)) return false;
+    }
+    const parts = clause.split(/\s+\bor\b\s+/i);
+    if (parts.length >= 2) {
+      const lastOpt = parts[parts.length - 1].trim().split(/\s+/);
+      if (lastOpt.length >= 1 && lastOpt.length <= 5) return true;
+    }
+    return false;
+  }
+
+  function classifyIntonation(rawSentence) {
+    const s = normalizePunctForSplit(rawSentence || '').trim();
+    if (!s) return { contour: 'fall', reason: 'empty' };
+    const core = s.replace(/["'”’)\]}]+$/g, '').trim();
+    if (!/\?+$/.test(core)) return { contour: 'fall', reason: 'statement' };
+
+    const body = core.replace(/\?+$/g, '').trim();
+    const words = body.split(/\s+/).filter(Boolean);
+
+    const commaIdx = body.lastIndexOf(',');
+    if (commaIdx > 0) {
+      const afterComma = body.slice(commaIdx + 1).trim();
+      // 付加疑問文 (..., isn't it? / ..., don't you? / ..., right?)
+      if (/^(?:(?:am|is|are|was|were|do|does|did|have|has|had|can|could|will|would|shall|should|may|might|must)(?:n't|\s+not)?\s+(?:I|you|he|she|it|we|they|there)|aren't\s+I|right|okay|ok|huh|eh|no|correct|true|yeah)\b/i.test(afterComma) && afterComma.split(/\s+/).length <= 4) {
+        return { contour: 'rise', reason: 'tag' };
+      }
+      // 従属節＋主節 ("When you have free time, do you play tennis?" -> rise / "If you go, where will you stay?" -> fall)
+      if (YESNO_AUX_RE.test(afterComma)) {
+        return isChoiceQuestion(afterComma) ? { contour: 'fall', reason: 'choice' } : { contour: 'rise', reason: 'yesno' };
+      }
+      if (WH_START_RE.test(afterComma)) {
+        return { contour: 'fall', reason: 'wh' };
+      }
+    }
+
+    // 2語以上のWH疑問文 ("Where do you live?", "What time is it?") → 語尾を下げる (1語の "What?" 等は聞き返しなので上げる)
+    if (words.length >= 2 && WH_START_RE.test(body)) {
+      return { contour: 'fall', reason: 'wh' };
+    }
+    if (isChoiceQuestion(body)) {
+      return { contour: 'fall', reason: 'choice' };
+    }
+    return { contour: 'rise', reason: 'yesno' };
+  }
+
+  function toneKey(index, text) { return index + '::' + text; }
+  function getEffectiveTone(index, text) {
+    const k = toneKey(index, text);
+    if (state.toneOverrides.has(k)) {
+      return { contour: state.toneOverrides.get(k), manual: true };
+    }
+    return { contour: classifyIntonation(text).contour, manual: false };
+  }
+
+  // =========================================================================
+  // ===== TD-PSOLA フォルマント保持イントネーション補正エンジン (24kHz) =====
+  // =========================================================================
+  // Kokoro-82M は朗読音声中心に学習されているため、Yes/No疑問文でも文末のピッチ(F0)が
+  // 平叙文のように3〜9半音下がることが多い。声道特性（フォルマント＝声質）や語末の無声子音
+  // (/s/, /t/, /k/ など) を一切壊さず、末尾の有声核・語尾だけを自然な英語の疑問文イントネーション
+  // (Low-Rise: L* H-H%) に滑らかに補正する。
+
+  function medianNum(arr) {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m]);
+  }
+
+  function analyzePitchFrames(audio, sr, fMin, fMax) {
+    const frameLen = Math.round(sr * 0.038);
+    const hop = Math.round(sr * 0.010);
+    const minLag = Math.floor(sr / fMax);
+    const maxLag = Math.ceil(sr / fMin);
+    const nCorr = frameLen - maxLag;
+    if (nCorr <= 16) return [];
+
+    let maxAbs = 0;
+    for (let i = 0; i < audio.length; i++) {
+      const a = Math.abs(audio[i]);
+      if (a > maxAbs) maxAbs = a;
+    }
+    const rmsFloor = Math.max(0.008, maxAbs * 0.035);
+    const frames = [];
+
+    for (let start = 0; start + frameLen <= audio.length; start += hop) {
+      let sumSq = 0, zc = 0;
+      for (let i = 0; i < frameLen; i++) {
+        const s = audio[start + i];
+        sumSq += s * s;
+        if (i > 0 && ((s >= 0) !== (audio[start + i - 1] >= 0))) zc++;
+      }
+      const rms = Math.sqrt(sumSq / frameLen);
+      const zcr = zc / frameLen;
+      const center = start + (frameLen >> 1);
+
+      if (rms < rmsFloor || zcr > 0.24) {
+        frames.push({ sample: center, rms, f0: null, voiced: false });
+        continue;
+      }
+
+      const d = new Float32Array(maxLag + 1);
+      let runningSum = 0;
+      for (let tau = 1; tau <= maxLag; tau++) {
+        let sum = 0;
+        for (let i = 0; i < nCorr; i++) {
+          const diff = audio[start + i] - audio[start + i + tau];
+          sum += diff * diff;
+        }
+        runningSum += sum;
+        d[tau] = runningSum > 0 ? (sum * tau) / runningSum : 1;
+      }
+
+      let bestTau = -1;
+      for (let tau = minLag; tau < maxLag; tau++) {
+        if (d[tau] < 0.22 && d[tau] <= d[tau - 1] && d[tau] <= d[tau + 1]) { bestTau = tau; break; }
+      }
+      if (bestTau < 0) {
+        let minVal = 0.32;
+        for (let tau = minLag; tau < maxLag; tau++) {
+          if (d[tau] < minVal) { minVal = d[tau]; bestTau = tau; }
+        }
+      }
+      if (bestTau > 0) {
+        const y1 = d[bestTau - 1], y2 = d[bestTau], y3 = d[bestTau + 1];
+        const denom = 2 * (2 * y2 - y1 - y3);
+        const delta = denom !== 0 ? Math.max(-0.5, Math.min(0.5, (y3 - y1) / denom)) : 0;
+        frames.push({ sample: center, rms, f0: sr / (bestTau + delta), voiced: true });
+      } else {
+        frames.push({ sample: center, rms, f0: null, voiced: false });
+      }
+    }
+
+    const rawF0 = frames.map(f => f.f0);
+    for (let i = 1; i < frames.length - 1; i++) {
+      if (rawF0[i] && rawF0[i - 1] && rawF0[i + 1]) {
+        const a = [rawF0[i - 1], rawF0[i], rawF0[i + 1]].sort((x, y) => x - y);
+        frames[i].f0 = a[1];
+      }
+    }
+    return frames;
+  }
+
+  function lowPassZeroPhase(sig, cutoffHz, sr) {
+    const win = Math.max(3, Math.round(sr / (cutoffHz * 2)) | 1);
+    const half = win >> 1;
+    const tmp = new Float32Array(sig.length);
+    const out = new Float32Array(sig.length);
+    let acc = 0;
+    for (let i = 0; i < sig.length + half; i++) {
+      if (i < sig.length) acc += sig[i];
+      if (i - win >= 0) acc -= sig[i - win];
+      const c = i - half;
+      if (c >= 0 && c < sig.length) {
+        tmp[c] = acc / (Math.min(i + 1, sig.length) - Math.max(0, i - win + 1));
+      }
+    }
+    acc = 0;
+    for (let i = sig.length - 1; i >= -half; i--) {
+      if (i >= 0) acc += tmp[i];
+      if (i + win < sig.length) acc -= tmp[i + win];
+      const c = i + half;
+      if (c >= 0 && c < sig.length) {
+        out[c] = acc / (Math.min(sig.length - 1, i + win - 1) - Math.max(0, i) + 1);
+      }
+    }
+    return out;
+  }
+
+  function findPitchMarks(lpSlice, segLen, periodAtLocal) {
+    let posSum = 0, negSum = 0;
+    for (let i = 0; i < segLen; i++) {
+      const v = lpSlice[i];
+      if (v > 0) posSum += v * v; else negSum += v * v;
+    }
+    const pol = posSum >= negSum ? 1 : -1;
+
+    let bestIdx = segLen >> 1;
+    let bestScore = -Infinity;
+    for (let i = 2; i < segLen - 2; i++) {
+      const v = pol * lpSlice[i];
+      if (v >= pol * lpSlice[i - 1] && v >= pol * lpSlice[i + 1] && v > bestScore) {
+        bestScore = v;
+        bestIdx = i;
+      }
+    }
+
+    const pickNext = (curr, dir) => {
+      const T = periodAtLocal(curr);
+      const minStep = Math.max(20, Math.round(T * 0.72));
+      const maxStep = Math.round(T * 1.32);
+      const ideal = curr + dir * T;
+      const lo = dir > 0 ? curr + minStep : curr - maxStep;
+      const hi = dir > 0 ? curr + maxStep : curr - minStep;
+      if (lo < 0 || hi >= segLen) return -1;
+      let cand = -1, best = -Infinity;
+      for (let i = lo; i <= hi; i++) {
+        const v = pol * lpSlice[i];
+        const dist = (i - ideal) / (0.35 * T);
+        const score = v - 0.12 * Math.abs(bestScore) * dist * dist;
+        if (score > best) { best = score; cand = i; }
+      }
+      return cand;
+    };
+
+    const forward = [];
+    let c = bestIdx;
+    while (true) { const n = pickNext(c, +1); if (n < 0) break; forward.push(n); c = n; }
+    const backward = [];
+    c = bestIdx;
+    while (true) { const p = pickNext(c, -1); if (p < 0) break; backward.push(p); c = p; }
+    backward.reverse();
+    return [...backward, bestIdx, ...forward];
+  }
+
+  function shapeTerminalIntonation(audio, {
+    sr = SAMPLE_RATE,
+    isMale = false,
+    contour = 'rise',        // 'rise' | 'fall'
+    strength = 'auto',       // 'auto' | 'strong'
+    forceFall = false
+  } = {}) {
+    if (!audio || audio.length < sr * 0.18) return audio;
+    if (contour === 'fall' && !forceFall) return audio;
+
+    const fMin = isMale ? 58 : 105;
+    const fMax = isMale ? 290 : 440;
+    const frames = analyzePitchFrames(audio, sr, fMin, fMax);
+    const voiced = frames.filter(f => f.voiced && f.f0 !== null);
+    if (voiced.length < 5) return audio;
+
+    // 連続した有声フレーム群にまとめる（40ms以内の微小ギャップは同一音節ランとして結合）
+    const runs = [];
+    let curRun = [voiced[0]];
+    for (let i = 1; i < voiced.length; i++) {
+      if (voiced[i].sample - curRun[curRun.length - 1].sample <= Math.round(sr * 0.040)) {
+        curRun.push(voiced[i]);
+      } else {
+        runs.push(curRun);
+        curRun = [voiced[i]];
+      }
+    }
+    runs.push(curRun);
+    // 末尾のごく微小な1フレームノイズのみ除外（直前の有声ランから離れすぎた極小ノイズ対策）
+    while (runs.length > 1 && runs[runs.length - 1].length === 1 &&
+           runs[runs.length - 1][0].rms < medianNum(voiced.map(f => f.rms)) * 0.15) {
+      runs.pop();
+    }
+
+    const overallRms = medianNum(voiced.map(f => f.rms));
+    let nucleusRunIdx = runs.length - 1;
+    while (nucleusRunIdx > 0) {
+      const cand = runs[nucleusRunIdx];
+      if (cand.length < 4 || medianNum(cand.map(f => f.rms)) < overallRms * 0.20) nucleusRunIdx--;
+      else break;
+    }
+
+    const finalRun = runs[runs.length - 1];
+    const vEndSample = Math.min(audio.length, finalRun[finalRun.length - 1].sample + Math.round(sr * 0.020));
+    const totalVoicedSpan = finalRun[finalRun.length - 1].sample - voiced[0].sample;
+    const targetWindowSamples = Math.round(Math.min(sr * 0.36, Math.max(sr * 0.22, totalVoicedSpan * 0.48)));
+
+    let startRunIdx = nucleusRunIdx;
+    while (startRunIdx > 0) {
+      const prevRun = runs[startRunIdx - 1];
+      const gapSamples = runs[startRunIdx][0].sample - prevRun[prevRun.length - 1].sample;
+      const currentSpan = vEndSample - runs[startRunIdx][0].sample;
+      const voicedCount = runs.slice(startRunIdx).reduce((acc, r) => acc + r.length, 0);
+      if (currentSpan >= targetWindowSamples && voicedCount >= 7) break;
+      const maxGap = voicedCount < 7 ? Math.round(sr * 0.165) : Math.round(sr * 0.110);
+      if (gapSamples <= maxGap) startRunIdx--;
+      else break;
+    }
+    const selectedRuns = runs.slice(startRunIdx);
+
+    let vStartSample = Math.max(0, selectedRuns[0][0].sample - Math.round(sr * 0.015));
+    if (vEndSample - vStartSample > Math.round(sr * 0.38)) {
+      vStartSample = vEndSample - Math.round(sr * 0.36);
+    }
+
+    const bodyFrames = voiced.filter(f => f.sample < vStartSample);
+    const bodyF0 = bodyFrames.length >= 4
+      ? medianNum(bodyFrames.map(f => f.f0))
+      : medianNum(voiced.slice(0, Math.max(3, Math.ceil(voiced.length * 0.6))).map(f => f.f0));
+    const bodyRms = bodyFrames.length >= 4
+      ? medianNum(bodyFrames.map(f => f.rms))
+      : overallRms;
+
+    const tailFrames = voiced.filter(f => f.sample >= vStartSample && f.sample <= vEndSample);
+    if (tailFrames.length < 3) return audio;
+
+    const startF0 = medianNum(tailFrames.slice(0, Math.min(3, tailFrames.length)).map(f => f.f0));
+    const endF0 = medianNum(tailFrames.slice(-Math.min(4, tailFrames.length)).map(f => f.f0));
+    const last2F0 = medianNum(tailFrames.slice(-2).map(f => f.f0));
+
+    const isRise = contour === 'rise';
+    const riseSemitones = strength === 'strong' ? 6.0 : 4.8;
+    const minSpanRiseST = strength === 'strong' ? 4.8 : 3.6;
+    const tailStretch = isRise ? (strength === 'strong' ? 1.08 : 1.06) : 1.0;
+
+    let goalF0;
+    if (isRise) {
+      goalF0 = Math.min(
+        fMax * 0.92,
+        Math.max(
+          bodyF0 * Math.pow(2, riseSemitones / 12),
+          startF0 * Math.pow(2, 2.6 / 12),
+          Math.min(bodyF0 * 1.05, startF0) * Math.pow(2, minSpanRiseST / 12)
+        )
+      );
+      const existingRiseFromBodyST = 12 * Math.log2(last2F0 / bodyF0);
+      const existingRiseSpanST = 12 * Math.log2(last2F0 / startF0);
+      if (existingRiseFromBodyST >= riseSemitones * 0.78 && existingRiseSpanST >= 2.6 && last2F0 >= endF0 * 0.97) {
+        return audio; // すでに自然な語尾上昇になっている場合はそのまま使う
+      }
+    } else {
+      // 手動で「↘ 下がる」が指定された場合、もし元音声の語尾が上がっていたら自然な下降調に落ち着かせる
+      if (last2F0 <= bodyF0 * 0.93 && last2F0 <= startF0 * 0.96) return audio;
+      goalF0 = Math.max(fMin * 1.12, bodyF0 * Math.pow(2, -4.0 / 12));
+    }
+
+    const f0AtSample = (samp) => {
+      if (samp <= tailFrames[0].sample) return tailFrames[0].f0;
+      if (samp >= tailFrames[tailFrames.length - 1].sample) return tailFrames[tailFrames.length - 1].f0;
+      for (let i = 0; i < tailFrames.length - 1; i++) {
+        const a = tailFrames[i], b = tailFrames[i + 1];
+        if (samp >= a.sample && samp <= b.sample) {
+          const w = (samp - a.sample) / Math.max(1, b.sample - a.sample);
+          return a.f0 * (1 - w) + b.f0 * w;
+        }
+      }
+      return bodyF0;
+    };
+
+    const lpAudio = lowPassZeroPhase(audio.subarray(vStartSample, vEndSample), isMale ? 280 : 440, sr);
+    const spanLen = Math.max(1, vEndSample - vStartSample);
+
+    const subRuns = [];
+    for (const run of selectedRuns) {
+      const rStart = Math.max(vStartSample, run[0].sample - Math.round(sr * 0.014));
+      const rEnd = Math.min(vEndSample, run[run.length - 1].sample + Math.round(sr * 0.018));
+      if (rEnd - rStart >= Math.round(sr * 0.022)) subRuns.push([rStart, rEnd]);
+    }
+    if (!subRuns.length) return audio;
+
+    const mergedRuns = [subRuns[0]];
+    for (let i = 1; i < subRuns.length; i++) {
+      const prev = mergedRuns[mergedRuns.length - 1];
+      if (subRuns[i][0] <= prev[1] + Math.round(sr * 0.012)) prev[1] = Math.max(prev[1], subRuns[i][1]);
+      else mergedRuns.push(subRuns[i]);
+    }
+
+    const pieces = [];
+    const xfadeLen = Math.round(sr * 0.008);
+    const appendWithCrossfade = (chunks, nextSeg) => {
+      if (!chunks.length) { chunks.push(nextSeg); return; }
+      const prev = chunks[chunks.length - 1];
+      const xf = Math.min(xfadeLen, prev.length >> 2, nextSeg.length >> 2);
+      if (xf < 4) { chunks.push(nextSeg); return; }
+      const trimmedPrev = prev.subarray(0, prev.length - xf);
+      const blended = new Float32Array(nextSeg.length);
+      for (let i = 0; i < xf; i++) {
+        const w = 0.5 * (1 - Math.cos(Math.PI * (i + 1) / (xf + 1)));
+        blended[i] = prev[prev.length - xf + i] * (1 - w) + nextSeg[i] * w;
+      }
+      blended.set(nextSeg.subarray(xf), xf);
+      chunks[chunks.length - 1] = trimmedPrev;
+      chunks.push(blended);
+    };
+
+    const anchorF0 = f0AtSample(vStartSample);
+    const targetF0AtU = (u) => {
+      const uc = Math.max(0, Math.min(1, u));
+      const startLog = Math.log2(anchorF0);
+      const goalLog = Math.log2(goalF0);
+      if (isRise) {
+        const dip = Math.sin(Math.PI * Math.min(1, uc / 0.45)) * 0.04;
+        const glide = Math.pow(uc, 1.42);
+        return Math.pow(2, startLog + (goalLog - startLog) * glide - dip * (1 - glide));
+      }
+      const glide = Math.pow(uc, 1.2);
+      return Math.pow(2, startLog + (goalLog - startLog) * glide);
+    };
+
+    let cursor = 0;
+    for (const [rStart, rEnd] of mergedRuns) {
+      if (rStart > cursor) {
+        appendWithCrossfade(pieces, audio.slice(cursor, Math.min(audio.length, rStart + xfadeLen)));
+      }
+      const segLen = rEnd - rStart;
+      const lpSlice = lpAudio.subarray(rStart - vStartSample, rEnd - vStartSample);
+      const marks = findPitchMarks(lpSlice, segLen, (localIdx) => sr / f0AtSample(rStart + localIdx));
+
+      if (marks.length < 3) {
+        appendWithCrossfade(pieces, audio.slice(rStart, Math.min(audio.length, rEnd + xfadeLen)));
+        cursor = rEnd;
+        continue;
+      }
+
+      const markPeriods = marks.map((m, idx) => {
+        const dPrev = idx > 0 ? m - marks[idx - 1] : (marks[1] - marks[0]);
+        const dNext = idx < marks.length - 1 ? marks[idx + 1] - m : dPrev;
+        return 0.5 * (dPrev + dNext);
+      });
+
+      const uMid = ((rStart + rEnd) * 0.5 - vStartSample) / spanLen;
+      const stretch = 1 + (tailStretch - 1) * Math.max(0, uMid);
+      const outLen = Math.max(16, Math.round(segLen * stretch));
+      const synBuf = new Float32Array(outLen);
+      const winSum = new Float32Array(outLen);
+
+      let synPos = marks[0] * stretch;
+      const synMarks = [];
+      let backPos = synPos;
+      while (backPos - markPeriods[0] >= 0) {
+        backPos -= markPeriods[0];
+        synMarks.unshift(backPos);
+      }
+      while (synPos < outLen) {
+        synMarks.push(synPos);
+        const srcPos = synPos / stretch;
+        const globalSample = rStart + srcPos;
+        const u = (globalSample - vStartSample) / spanLen;
+        const origF0 = f0AtSample(globalSample);
+        const idealF0 = targetF0AtU(u);
+        const desF0 = isRise
+          ? Math.max(origF0 * (1 - Math.pow(Math.max(0, u), 1.2)), idealF0)
+          : Math.min(origF0 * (1 - Math.pow(Math.max(0, u), 1.2)) + idealF0 * Math.pow(Math.max(0, u), 1.2), idealF0);
+        const ratio = isRise
+          ? Math.max(0.85, Math.min(2.65, desF0 / origF0))
+          : Math.max(0.60, Math.min(1.15, desF0 / origF0));
+        const Tsyn = Math.max(20, (sr / origF0) / ratio);
+        synPos += Tsyn;
+      }
+
+      const maxModalPeriod = sr / (bodyF0 * 0.65);
+      let kIdx = 0;
+      for (const sPos of synMarks) {
+        const srcPos = sPos / stretch;
+        while (kIdx < marks.length - 1 && Math.abs(marks[kIdx + 1] - srcPos) <= Math.abs(marks[kIdx] - srcPos)) {
+          kIdx++;
+        }
+        const centerSrc = rStart + marks[kIdx];
+        const T = isRise ? Math.min(markPeriods[kIdx], maxModalPeriod) : markPeriods[kIdx];
+        const radius = Math.round(T * 1.05);
+        const centerOut = Math.round(sPos);
+
+        let rawGain = 1.0;
+        if (isRise) {
+          const u = Math.max(0, Math.min(1, (rStart + srcPos - vStartSample) / spanLen));
+          let localRms = 0, rmsCnt = 0;
+          const rmsRad = Math.min(radius, 240);
+          for (let j = -rmsRad; j <= rmsRad; j += 4) {
+            const idx = centerSrc + j;
+            if (idx >= 0 && idx < audio.length) { localRms += audio[idx] * audio[idx]; rmsCnt++; }
+          }
+          localRms = rmsCnt ? Math.sqrt(localRms / rmsCnt) : bodyRms;
+          const endTaper = u > 0.88 ? (1 - (u - 0.88) / 0.12) : 1.0;
+          const targetRms = bodyRms * 0.58;
+          if (localRms > bodyRms * 0.08 && localRms < targetRms) {
+            rawGain = 1 + (Math.min(1.48, targetRms / localRms) - 1) * Math.sin(Math.PI * 0.5 * Math.min(1, u * 1.5)) * endTaper;
+          }
+        }
+
+        for (let n = -radius; n <= radius; n++) {
+          const outIdx = centerOut + n;
+          const inIdx = centerSrc + n;
+          if (outIdx < 0 || outIdx >= outLen || inIdx < 0 || inIdx >= audio.length) continue;
+          const w = 0.5 * (1 + Math.cos(Math.PI * n / radius));
+          synBuf[outIdx] += audio[inIdx] * w * rawGain;
+          winSum[outIdx] += w;
+        }
+      }
+
+      for (let i = 0; i < outLen; i++) {
+        const ws = winSum[i];
+        if (ws > 0.95) {
+          synBuf[i] /= ws;
+        } else {
+          const srcIdx = Math.min(audio.length - 1, rStart + Math.round(i / stretch));
+          const alpha = Math.max(0, Math.min(1, ws / 0.95));
+          const normVal = ws > 1e-4 ? synBuf[i] / Math.max(0.5, ws) : audio[srcIdx];
+          synBuf[i] = audio[srcIdx] * (1 - alpha) + normVal * alpha;
+        }
+        if (synBuf[i] > 0.98) synBuf[i] = 0.98;
+        else if (synBuf[i] < -0.98) synBuf[i] = -0.98;
+      }
+
+      appendWithCrossfade(pieces, synBuf);
+      cursor = Math.max(0, rEnd - xfadeLen);
+    }
+
+    if (cursor < audio.length) appendWithCrossfade(pieces, audio.slice(cursor));
+
+    let totalLen = 0;
+    for (const p of pieces) totalLen += p.length;
+    const result = new Float32Array(totalLen);
+    let offset = 0;
+    for (const p of pieces) { result.set(p, offset); offset += p.length; }
+    return result;
+  }
+
+  function applyProsodyToRawClips(rawClips, sentences) {
+    const mode = intonationMode();
+    const vInfo = VOICES.find(v => v.id === state.voice);
+    const isMale = vInfo ? vInfo.gender === 'm' : state.voice.includes('m_');
+    return rawClips.map((raw, i) => {
+      const sent = sentences[i] || '';
+      const eff = getEffectiveTone(i, sent);
+      // モードが off でも、ユーザーが手動で ↗ / ↘ を切り替えた文は手動指定を反映する
+      if (mode === 'off' && !eff.manual) return raw;
+      const strength = mode === 'strong' ? 'strong' : 'auto';
+      return shapeTerminalIntonation(raw, {
+        sr: SAMPLE_RATE,
+        isMale,
+        contour: eff.contour,
+        strength,
+        forceFall: eff.manual && eff.contour === 'fall'
+      });
+    });
+  }
+
   // ===== 画面：テキスト =====
+  function hasNonEnglishChars(v) {
+    // 全角記号・全角英数は splitSentences 側で吸収するため、ひらがな・カタカナ・漢字のみ警告する
+    return /[぀-ヿ㐀-鿿]/.test(v);
+  }
+
   function onTextChange() {
     const v = $text.value;
-    const n = splitSentences(v).length;
+    const list = splitSentences(v);
+    const n = list.length;
     $count.textContent = `${v.length.toLocaleString()} 文字 / ${n} 文` + (v.length > MAX_CHARS ? `（上限 ${MAX_CHARS.toLocaleString()} 文字を超えています）` : '');
     $count.style.color = v.length > MAX_CHARS ? 'var(--ng)' : '';
-    $jpWarn.classList.toggle('hidden', !/[぀-ヿ㐀-鿿！-～]/.test(v));
-    if (!state.busy && !state.speaking) renderSentenceList(splitSentences(v));
+    $jpWarn.classList.toggle('hidden', !hasNonEnglishChars(v));
+    if (!state.busy && !state.speaking) renderSentenceList(list);
     markStale();
     savePrefs();
   }
   $text.addEventListener('input', onTextChange);
-  $('clearBtn').addEventListener('click', () => { $text.value = ''; onTextChange(); $text.focus(); });
+  $('clearBtn').addEventListener('click', () => {
+    $text.value = '';
+    state.toneOverrides.clear();
+    onTextChange();
+    $text.focus();
+  });
+  $('formatBtn').addEventListener('click', () => {
+    const cleaned = tidyEnglishText($text.value);
+    if (!cleaned) return;
+    $text.value = cleaned;
+    onTextChange();
+    setStatus('記号と改行を整えました。', 'ok');
+  });
+  $('sampleBtn').addEventListener('click', () => {
+    if ($text.value.trim() && $text.value.trim() !== EXAMPLE_PASSAGE) {
+      if (!confirm('今の英文をサンプルの会話文に置き換えますか？')) return;
+    }
+    state.toneOverrides.clear();
+    $text.value = EXAMPLE_PASSAGE;
+    onTextChange();
+    setStatus('例文を入れました。「音声を作る」または「読み上げる」で語尾の上がり下がりを試せます。', 'ok');
+  });
 
 
   // =========================================================================
@@ -471,7 +1228,6 @@
     closeOcr();
   });
 
-  // 写真を90度回転する
   $('rotBtn').addEventListener('click', () => {
     if (ocr.busy || !$ocrImg.naturalWidth) return;
     const c = document.createElement('canvas');
@@ -552,7 +1308,6 @@
     return c;
   }
 
-  // ===== GAS経由でGemini Vision APIを呼び出す =====
   async function recognizeViaGasProxy(canvas, fixSpelling, signal) {
     if (!GAS_OCR_URL || !GAS_OCR_URL.startsWith('https://script.google.com/')) {
       throw new Error('GAS_OCR_URL が正しく設定されていません。');
@@ -561,7 +1316,6 @@
     const base64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
     const sizeKB = Math.round(base64.length * 3 / 4 / 1024);
 
-    // 経過時間を表示する（止まって見えないように）
     const t0 = Date.now();
     const tick = () => {
       const sec = Math.round((Date.now() - t0) / 1000);
@@ -590,7 +1344,6 @@
       let data;
       try { data = JSON.parse(body); }
       catch (e) {
-        // GAS が時間切れ（6分）やエラーになると、JSON ではなく HTML のエラーページが返ってくる
         throw new Error('サーバー（GAS）の処理が時間切れか、エラーになりました。少し待ってからもう一度お試しください。');
       }
       if (data.error) throw new Error(data.error);
@@ -602,8 +1355,6 @@
     }
   }
 
-
-  // ===== 活字用 Tesseract.js =====
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const el = document.createElement('script');
@@ -633,8 +1384,8 @@
   }
 
   function cleanOcrText(raw) {
-    const lines = raw.replace(/\r/g, '')
-      .replace(/[“”„‟]/g, '"').replace(/[‘’‚‛`´]/g, "'").replace(/[—–]/g, ' - ').replace(/ﬁ/g, 'fi').replace(/ﬂ/g, 'fl')
+    const lines = normalizePunctForSplit(raw).replace(/\r/g, '')
+      .replace(/[—–]/g, ' - ').replace(/ﬁ/g, 'fi').replace(/ﬂ/g, 'fl')
       .split('\n').map(l => l.replace(/[ \t]+/g, ' ').replace(/^[#_~|=+*-]+\s*/, '').trim());
     const paras = [];
     let cur = '';
@@ -661,14 +1412,12 @@
     $('ocrCancel').textContent = '中止';
     setOcrProgress(0);
 
-    // 「中止」ボタンや時間切れで処理を止められるようにする
     const ctrl = new AbortController();
     let abortReason = '';
     ocr.abort = (reason) => {
       if (ctrl.signal.aborted) return;
       abortReason = reason;
       ctrl.abort();
-      // 活字モード（Tesseract）は途中で止められないので、作業役ごと終了する
       if (mode !== 'gemini' && ocr.worker) { ocr.worker.terminate(); ocr.worker = null; ocr.loading = null; }
     };
     const aborted = new Promise((_, reject) => ctrl.signal.addEventListener('abort', () => reject(new Error('__abort__'))));
@@ -707,7 +1456,7 @@
       }
 
       const cur = $text.value.trim();
-      $text.value =$ocrAppend.checked && cur ? cur + '\n\n' + finalText : finalText;
+      $text.value = $ocrAppend.checked && cur ? cur + '\n\n' + finalText : finalText;
       onTextChange();
       const n = splitSentences(finalText).length;
       closeOcr();
@@ -735,7 +1484,7 @@
     }
   });
 
-  // ===== 画面：声 =====
+  // ===== 画面：声（ボタンの入れ子を避けたアクセシブルな構造） =====
   function renderVoices() {
     $aiVoices.innerHTML = '';
     for (const region of ['us', 'gb']) {
@@ -747,25 +1496,40 @@
       grid.className = 'voices';
       grid.style.marginTop = '6px';
       for (const v of VOICES.filter(x => x.region === region)) {
-        const el = document.createElement('div');
-        el.className = 'voice' + (v.id === state.voice ? ' sel' : '');
-        el.setAttribute('role', 'button');
-        el.tabIndex = 0;
-        el.dataset.id = v.id;
-        el.innerHTML = `<div class="meta"><div class="name">${v.name}</div><div class="tag">${GENDER_LABEL[v.gender]}${v.note ? '・' + v.note : ''}</div>${v.best ? '<div class="star">★ おすすめ</div>' : ''}</div><button class="try" title="試聴" aria-label="${v.name} を試聴">▶</button>`;
-        el.addEventListener('click', (e) => {
-          if (e.target.closest('.try')) { e.stopPropagation(); trySample(v.id); return; }
-          selectVoice(v.id);
-        });
-        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectVoice(v.id); } });
-        grid.appendChild(el);
+        const isSel = v.id === state.voice;
+        const card = document.createElement('div');
+        card.className = 'voice' + (isSel ? ' sel' : '');
+        card.dataset.id = v.id;
+
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'voice-pick';
+        pickBtn.setAttribute('aria-pressed', String(isSel));
+        pickBtn.innerHTML = `<div class="name">${v.name}</div><div class="tag">${GENDER_LABEL[v.gender]}${v.note ? '・' + v.note : ''}</div>${v.best ? '<div class="star">★ おすすめ</div>' : ''}`;
+        pickBtn.addEventListener('click', () => selectVoice(v.id));
+
+        const tryBtn = document.createElement('button');
+        tryBtn.type = 'button';
+        tryBtn.className = 'try';
+        tryBtn.title = '試聴';
+        tryBtn.setAttribute('aria-label', `${v.name} を試聴`);
+        tryBtn.textContent = '▶';
+        tryBtn.addEventListener('click', () => trySample(v.id));
+
+        card.append(pickBtn, tryBtn);
+        grid.appendChild(card);
       }
       $aiVoices.appendChild(grid);
     }
   }
   function selectVoice(id) {
     state.voice = id;
-    document.querySelectorAll('.voice').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+    document.querySelectorAll('.voice').forEach(el => {
+      const on = el.dataset.id === id;
+      el.classList.toggle('sel', on);
+      const btn = el.querySelector('.voice-pick');
+      if (btn) btn.setAttribute('aria-pressed', String(on));
+    });
     markStale();
     savePrefs();
   }
@@ -795,7 +1559,7 @@
     }
     if (current && list.some(v => v.voiceURI === current)) $browserVoiceSel.value = current;
     else {
-      const pref = list.find(v => /en-US/i.test(v.lang) && /Google|Samantha|Natural|Online/i.test(v.name)) || list[0];
+      const pref = list.find(v => /en-US/i.test(v.lang) && /Natural|Online|Google|Enhanced|Samantha/i.test(v.name)) || list[0];
       $browserVoiceSel.value = pref.voiceURI;
     }
   }
@@ -808,8 +1572,11 @@
   function onEngineChange() {
     const ai = engine() === 'ai';
     $aiVoices.classList.toggle('hidden', !ai);
-    $('advanced').classList.toggle('hidden', !ai);$browserVoices.classList.toggle('hidden', ai);
-    $dlBox.classList.toggle('hidden', !ai);$player.classList.toggle('hidden', !ai || !state.audioUrl);
+    $('advanced').classList.toggle('hidden', !ai);
+    $intonationBox.classList.toggle('hidden', !ai);
+    $browserVoices.classList.toggle('hidden', ai);
+    $dlBox.classList.toggle('hidden', !ai);
+    $player.classList.toggle('hidden', !ai || !state.audioUrl);
     stopAll();
     renderSentenceList(splitSentences($text.value));
     setStatus(ai ? (state.mixed && !isStale() ? '音声ができています。' : '準備ができています。') : 'ブラウザ音声はすぐに再生できます。');
@@ -818,17 +1585,47 @@
   }
   document.querySelectorAll('input[name=engine]').forEach(r => r.addEventListener('change', onEngineChange));
 
+  // イントネーションモード変更時は、モデルを再実行せず保持済みの rawClips から瞬時に再合成する
+  document.querySelectorAll('input[name=intonation]').forEach(r => r.addEventListener('change', () => {
+    savePrefs();
+    sampleCache.clear();
+    if (state.rawClips && !isStale() && !state.busy) {
+      state.clips = applyProsodyToRawClips(state.rawClips, state.sentences);
+      remix();
+      setStatus('イントネーション設定を音声に反映しました。', 'ok');
+    }
+  }));
+
   function onSlider() {
     $('speedVal').textContent = Number($speed.value).toFixed(1) + ' 倍';
     $('pauseVal').textContent = Number($pause.value).toFixed(1) + ' 秒';
-    $('repeatVal').textContent =$repeat.value + ' 回';
+    $('repeatVal').textContent = $repeat.value + ' 回';
   }
   $speed.addEventListener('input', () => { onSlider(); markStale(); savePrefs(); });
-  [$pause,$repeat].forEach(el => el.addEventListener('input', onSlider));
-  [$pause, $repeat].forEach(el => el.addEventListener('change', () => { savePrefs(); if (state.clips && !isStale()) remix(); }));$device.addEventListener('change', () => {
+  [$pause, $repeat].forEach(el => el.addEventListener('input', onSlider));
+  [$pause, $repeat].forEach(el => el.addEventListener('change', () => {
+    savePrefs();
+    if (state.clips && !isStale()) remix();
+  }));
+  $device.addEventListener('change', () => {
     savePrefs();
     if (worker) { worker.terminate(); worker = null; modelReady = null; }
   });
+
+  // ===== 学習補助トグル（ループ・1文ずつ停止・英文を隠す） =====
+  function toggleChip(btn, key) {
+    state[key] = !state[key];
+    btn.setAttribute('aria-pressed', String(state[key]));
+    if (key === 'loop') $player.loop = state.loop && !state.stepStop;
+    if (key === 'stepStop') {
+      state.lastStoppedSegIdx = -1;
+      $player.loop = state.loop && !state.stepStop;
+    }
+    if (key === 'masked') $sentences.classList.toggle('masked', state.masked);
+  }
+  $loopBtn.addEventListener('click', () => toggleChip($loopBtn, 'loop'));
+  $stepStopBtn.addEventListener('click', () => toggleChip($stepStopBtn, 'stepStop'));
+  $maskBtn.addEventListener('click', () => toggleChip($maskBtn, 'masked'));
 
   const SILENT_URL = URL.createObjectURL(encodeWav(new Float32Array(240), SAMPLE_RATE));
   function unlockAudio(el) {
@@ -856,7 +1653,7 @@
   function markStale() {
     if (state.busy) return;
     if (engine() === 'ai' && state.mixed && isStale()) {
-      $mp3Btn.disabled =$wavBtn.disabled = true;
+      $mp3Btn.disabled = $wavBtn.disabled = true;
       setStatus('設定や英文が変わりました。「音声を作る」を押して作り直してください。');
     }
     updateGenBtn();
@@ -867,26 +1664,94 @@
       $genBtn.classList.add('ng');
       return;
     }
-    $genBtn.classList.remove('ng');$genBtn.textContent = engine() === 'ai' ? '▶ 音声を作る' : '▶ 読み上げる';
+    $genBtn.classList.remove('ng');
+    $genBtn.textContent = engine() === 'ai' ? '▶ 音声を作る' : '▶ 読み上げる';
+  }
+
+  // ===== 文リスト＆1文ごとのイントネーション切り替え =====
+  function updateToneBtnUI(btn, eff) {
+    const isRise = eff.contour === 'rise';
+    btn.className = 'tone-btn' + (isRise ? ' rise' : '') + (eff.manual ? ' manual' : '');
+    btn.textContent = isRise ? '↗ 上がる' : '↘ 下がる';
+    const modeLabel = eff.manual ? '手動設定' : '自動判定';
+    btn.title = `語尾：${isRise ? '上がる' : '下がる'}（${modeLabel}）― タップで切り替え`;
+    btn.setAttribute('aria-label', `文の語尾イントネーション：現在${isRise ? '上がる' : '下がる'}（${modeLabel}）。切り替える`);
+  }
+
+  function onToggleSentenceTone(i, s, btn) {
+    if (state.busy) return;
+    const k = toneKey(i, s);
+    const autoContour = classifyIntonation(s).contour;
+    const cur = getEffectiveTone(i, s);
+    const nextContour = cur.contour === 'rise' ? 'fall' : 'rise';
+    // 自動判定と同じに戻った場合は手動オーバーライドを解除
+    if (cur.manual && nextContour === autoContour) {
+      state.toneOverrides.delete(k);
+    } else {
+      state.toneOverrides.set(k, nextContour);
+    }
+    const updated = getEffectiveTone(i, s);
+    updateToneBtnUI(btn, updated);
+
+    // AI音声がすでに作成済みなら、その文の波形だけ即座に再補正してプレーヤー＆保存用データを更新！
+    if (engine() === 'ai' && state.rawClips && !isStale() && state.rawClips[i]) {
+      const wasPlaying = !$player.paused;
+      const vInfo = VOICES.find(v => v.id === state.voice);
+      const isMale = vInfo ? vInfo.gender === 'm' : state.voice.includes('m_');
+      const strength = intonationMode() === 'strong' ? 'strong' : 'auto';
+      state.clips[i] = shapeTerminalIntonation(state.rawClips[i], {
+        sr: SAMPLE_RATE,
+        isMale,
+        contour: updated.contour,
+        strength,
+        forceFall: updated.manual && updated.contour === 'fall'
+      });
+      remix();
+      const seg = state.segments.find(x => x.index === i);
+      if (seg) {
+        $player.currentTime = seg.start;
+        if (wasPlaying) playAudio($player);
+      }
+      setStatus(`第 ${i + 1} 文の語尾を「${updated.contour === 'rise' ? '↗ 上がる' : '↘ 下がる'}」に切り替えました。`, 'ok');
+    }
   }
 
   function renderSentenceList(list) {
     $sentences.innerHTML = '';
+    $practiceBar.classList.toggle('hidden', list.length === 0);
     list.forEach((s, i) => {
       const d = document.createElement('div');
       d.className = 'sent';
       d.dataset.i = i;
+      if (state.clips && !isStale() && i < state.clips.length) d.classList.add('done');
+
       const no = document.createElement('span');
       no.className = 'no';
       no.textContent = i + 1;
-      const tx = document.createElement('span');
-      tx.textContent = s;
-      d.append(no, tx);
-      d.addEventListener('click', () => jumpTo(i));
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'sent-play';
+      playBtn.textContent = s;
+      playBtn.setAttribute('aria-label', `第 ${i + 1} 文から再生: ${s}`);
+      playBtn.addEventListener('click', () => jumpTo(i));
+
+      const toneBtn = document.createElement('button');
+      toneBtn.type = 'button';
+      updateToneBtnUI(toneBtn, getEffectiveTone(i, s));
+      toneBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onToggleSentenceTone(i, s, toneBtn);
+      });
+
+      d.append(no, playBtn, toneBtn);
       $sentences.appendChild(d);
     });
-    $sentHint.textContent = list.length ? '文をタップすると、その文から再生します。' : '';
+    $sentHint.textContent = list.length
+      ? '英文をタップするとその文から再生します。右の「↗ 上がる / ↘ 下がる」で語尾の上げ下げを文ごとに切り替えられます。'
+      : '';
   }
+
   function highlight(i) {
     $sentences.querySelectorAll('.sent').forEach(el => {
       const on = Number(el.dataset.i) === i;
@@ -1004,7 +1869,7 @@
     stopAll();
     state.busy = true; state.cancel = false;
     updateGenBtn();
-    $mp3Btn.disabled =$wavBtn.disabled = true;
+    $mp3Btn.disabled = $wavBtn.disabled = true;
     renderSentenceList(list);
     setProgress(0);
     const key = currentKey();
@@ -1012,7 +1877,7 @@
     try {
       if (!modelReady) setStatus('音声モデルを準備しています…（初回は1〜2分かかります）');
       await ensureModel();
-      const clips = [];
+      const rawClips = [];
       const t0 = performance.now();
       for (let i = 0; i < list.length; i++) {
         if (state.cancel) throw new Error('__cancel__');
@@ -1020,17 +1885,19 @@
         const left = i > 0 ? Math.round((performance.now() - t0) / i * (list.length - i) / 1000) : null;
         setStatus(`音声を作っています… ${i + 1} / ${list.length} 文` + (left !== null ? `（残り約 ${left} 秒）` : ''));
         setProgress(i / list.length);
-        clips.push(await synthesize(list[i], voice, speed));
+        rawClips.push(await synthesize(list[i], voice, speed));
         markDone(i);
       }
       setProgress(1);
-      state.clips = clips;
-      state.clipKey = key;
+      state.rawClips = rawClips;
       state.sentences = list;
+      state.clips = applyProsodyToRawClips(rawClips, list);
+      state.clipKey = key;
       highlight(-1);
       remix();
       setStatus(`できあがりました（${list.length} 文・${formatTime(state.mixed.length / SAMPLE_RATE)}）。再生しています。保存もできます。`, 'ok');
       $player.currentTime = 0;
+      state.lastStoppedSegIdx = -1;
       playAudio($player, () => setStatus('できあがりました。下のプレーヤーの ▶ を押すと再生できます。', 'ok'));
     } catch (err) {
       highlight(-1);
@@ -1040,33 +1907,44 @@
     } finally {
       state.busy = false;
       updateGenBtn();
-      if (state.audioUrl && $player.src !== state.audioUrl)$player.src = state.audioUrl;
+      if (state.audioUrl && $player.src !== state.audioUrl) $player.src = state.audioUrl;
     }
   }
 
   function remix() {
+    const leadPad = Math.round(LEAD_PAD_SEC * SAMPLE_RATE);
+    const trailPad = Math.round(TRAIL_PAD_SEC * SAMPLE_RATE);
     const pauseLen = Math.round(Number($pause.value) * SAMPLE_RATE);
     const repeat = Number($repeat.value);
     const order = [];
-    state.clips.forEach((c, i) => { for (let r = 0; r < repeat; r++) order.push(i); });
-    let total = 0;
-    order.forEach((i, k) => { total += state.clips[i].length + (k < order.length - 1 ? pauseLen : 0); });
+    state.clips.forEach((c, i) => { for (let r = 0; r < repeat; r++) order.push({ i, r, isLastRepeat: r === repeat - 1 }); });
+
+    let total = leadPad + trailPad;
+    order.forEach((item, k) => { total += state.clips[item.i].length + (k < order.length - 1 ? pauseLen : 0); });
     const out = new Float32Array(total);
     const segments = [];
-    let pos = 0;
-    order.forEach((i, k) => {
-      const c = state.clips[i];
+    let pos = leadPad;
+    order.forEach((item, k) => {
+      const c = state.clips[item.i];
       out.set(c, pos);
-      segments.push({ start: pos / SAMPLE_RATE, end: (pos + c.length) / SAMPLE_RATE, index: i });
+      segments.push({
+        start: pos / SAMPLE_RATE,
+        end: (pos + c.length) / SAMPLE_RATE,
+        index: item.i,
+        isLastRepeat: item.isLastRepeat,
+        segKey: k
+      });
       pos += c.length + (k < order.length - 1 ? pauseLen : 0);
     });
     state.mixed = out;
     state.segments = segments;
+    state.lastStoppedSegIdx = -1;
     if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
     state.audioUrl = URL.createObjectURL(encodeWav(out, SAMPLE_RATE));
     $player.src = state.audioUrl;
+    $player.loop = state.loop && !state.stepStop;
     $player.classList.remove('hidden');
-    $mp3Btn.disabled =$wavBtn.disabled = false;
+    $mp3Btn.disabled = $wavBtn.disabled = false;
     if (state.clips && !state.busy && !isStale()) {
       setStatus(`できあがりました（${state.clips.length} 文・${formatTime(out.length / SAMPLE_RATE)}）。再生や保存ができます。`, 'ok');
     }
@@ -1074,21 +1952,76 @@
 
   $player.addEventListener('timeupdate', () => {
     const t = $player.currentTime;
-    const seg = state.segments.find(s => t >= s.start && t < s.end + 0.05);
+    const seg = state.segments.find(s => t >= s.start - 0.04 && t < s.end + 0.05);
     highlight(seg ? seg.index : -1);
+
+    // 「1文ずつ止める」モード：各文の最終リピートが終わった直後に自動で一時停止する
+    if (state.stepStop && !$player.paused && state.segments.length > 0) {
+      for (let k = 0; k < state.segments.length; k++) {
+        const s = state.segments[k];
+        if (!s.isLastRepeat) continue;
+        const nextSeg = state.segments[k + 1];
+        const stopPoint = nextSeg ? Math.min(s.end + 0.08, (s.end + nextSeg.start) * 0.5) : s.end + 0.08;
+        if (t >= s.end && t <= stopPoint + 0.28 && state.lastStoppedSegIdx !== s.index) {
+          state.lastStoppedSegIdx = s.index;
+          $player.pause();
+          if (nextSeg) $player.currentTime = Math.max(s.end + 0.02, nextSeg.start - 0.05);
+          highlight(s.index);
+          setStatus(`第 ${s.index + 1} 文で一時停止しました（スペースキーまたは ▶ で次の文へ）。`);
+          break;
+        }
+      }
+    }
   });
-  $player.addEventListener('ended', () => highlight(-1));
+  $player.addEventListener('ended', () => {
+    state.lastStoppedSegIdx = -1;
+    if (!state.loop) highlight(-1);
+  });
+
+  function currentSentenceIndex() {
+    if (!state.segments.length) return 0;
+    const t = $player.currentTime;
+    for (let k = state.segments.length - 1; k >= 0; k--) {
+      if (t >= state.segments[k].start - 0.1) return state.segments[k].index;
+    }
+    return 0;
+  }
 
   function jumpTo(i) {
     if (state.busy) return;
+    const list = splitSentences($text.value);
+    if (i < 0 || i >= list.length) return;
     if (engine() === 'ai') {
       if (!state.mixed || isStale()) return;
       const seg = state.segments.find(s => s.index === i);
-      if (seg) { $player.currentTime = seg.start; playAudio($player); }
+      if (seg) {
+        state.lastStoppedSegIdx = -1;
+        $player.currentTime = Math.max(0, seg.start - 0.02);
+        playAudio($player);
+      }
     } else {
       speakBrowser(i);
     }
   }
+
+  // キーボードショートカット（テキスト入力中以外：Spaceで再生/一時停止、←/→で前後の文へ）
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || e.target.isContentEditable) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'SUMMARY' && tag !== 'A') {
+      if (engine() === 'ai' && state.mixed && !isStale() && !state.busy) {
+        e.preventDefault();
+        if ($player.paused) playAudio($player); else $player.pause();
+      }
+    } else if (e.key === 'ArrowRight' && engine() === 'ai' && state.mixed && !isStale() && !state.busy) {
+      e.preventDefault();
+      jumpTo(Math.min(state.sentences.length - 1, currentSentenceIndex() + 1));
+    } else if (e.key === 'ArrowLeft' && engine() === 'ai' && state.mixed && !isStale() && !state.busy) {
+      e.preventDefault();
+      jumpTo(Math.max(0, currentSentenceIndex() - 1));
+    }
+  });
 
   const sampleCache = new Map();
   const sampleAudio = new Audio();
@@ -1100,14 +2033,36 @@
     unlockAudio(sampleAudio);
     try {
       const speed = Number($speed.value);
-      const k = voice + '|' + speed;
+      const mode = intonationMode();
+      const k = [voice, speed, mode].join('|');
       let clip = sampleCache.get(k);
       if (!clip) {
         state.busy = true; updateGenBtn();
         if (!modelReady) setStatus('音声モデルを準備しています…（初回は1〜2分かかります）');
         await ensureModel();
         setStatus('試聴用の音声を作っています…');
-        clip = await synthesize(SAMPLE_TEXT, voice, speed);
+        const vInfo = VOICES.find(x => x.id === voice);
+        const isMale = vInfo ? vInfo.gender === 'm' : voice.includes('m_');
+        const sampleSents = splitSentences(SAMPLE_TEXT);
+        const parts = [];
+        for (const s of sampleSents) {
+          let raw = await synthesize(s, voice, speed);
+          if (mode !== 'off' && classifyIntonation(s).contour === 'rise') {
+            raw = shapeTerminalIntonation(raw, {
+              sr: SAMPLE_RATE,
+              isMale,
+              contour: 'rise',
+              strength: mode === 'strong' ? 'strong' : 'auto'
+            });
+          }
+          parts.push(raw);
+        }
+        const gap = Math.round(0.28 * SAMPLE_RATE);
+        const pad = Math.round(0.10 * SAMPLE_RATE);
+        const total = pad * 2 + parts.reduce((acc, p) => acc + p.length, 0) + gap * Math.max(0, parts.length - 1);
+        clip = new Float32Array(total);
+        let pos = pad;
+        parts.forEach((p, idx) => { clip.set(p, pos); pos += p.length + (idx < parts.length - 1 ? gap : 0); });
         sampleCache.set(k, clip);
       }
       const v = VOICES.find(x => x.id === voice);
@@ -1125,6 +2080,19 @@
     }
   }
 
+  // ブラウザ音声用のテキスト調整（手動で ↗ / ↘ を切り替えた場合に句読点ヒントを反映）
+  function browserUtteranceText(index, rawSent) {
+    const eff = getEffectiveTone(index, rawSent);
+    let t = normalizePunctForSplit(rawSent).trim();
+    if (eff.contour === 'rise' && !/\?["')\]]*$/.test(t)) {
+      t = t.replace(/[.!]+(["')\]]*)$/, '?$1');
+      if (!/\?["')\]]*$/.test(t)) t += '?';
+    } else if (eff.manual && eff.contour === 'fall' && /\?+["')\]]*$/.test(t)) {
+      t = t.replace(/\?+(["')\]]*)$/, '.$1');
+    }
+    return t;
+  }
+
   let speakToken = 0;
   function speakBrowser(startIndex = 0) {
     if (!synth) { setStatus('この端末ではブラウザ音声が使えません。', 'err'); return; }
@@ -1138,19 +2106,35 @@
     state.speaking = true;
     updateGenBtn();
     const queue = [];
-    for (let i = startIndex; i < list.length; i++) for (let r = 0; r < repeat; r++) queue.push(i);
+    for (let i = startIndex; i < list.length; i++) {
+      for (let r = 0; r < repeat; r++) queue.push({ i, isLastRepeat: r === repeat - 1 });
+    }
     let k = 0;
     const next = () => {
       if (token !== speakToken) return;
-      if (k >= queue.length) { finishBrowser('読み上げが終わりました。'); return; }
-      const i = queue[k++];
+      if (k >= queue.length) {
+        if (state.loop && !state.stepStop) { k = 0; setTimeout(next, pauseMs || 300); return; }
+        finishBrowser('読み上げが終わりました。');
+        return;
+      }
+      const item = queue[k++];
+      const i = item.i;
       highlight(i);
       setStatus(`読み上げ中… ${i + 1} / ${list.length} 文`);
       setProgress((i + 1) / list.length);
-      const u = new SpeechSynthesisUtterance(list[i]);
+      const u = new SpeechSynthesisUtterance(browserUtteranceText(i, list[i]));
       if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
       u.rate = rate;
-      u.onend = () => { if (token === speakToken) setTimeout(next, k < queue.length ? pauseMs : 0); };
+      u.onend = () => {
+        if (token !== speakToken) return;
+        markDone(i);
+        if (state.stepStop && item.isLastRepeat && k < queue.length) {
+          finishBrowser(`第 ${i + 1} 文で停止しました（次の文をタップすると続きから再生します）。`);
+          highlight(i);
+          return;
+        }
+        setTimeout(next, k < queue.length ? pauseMs : 0);
+      };
       u.onerror = (e) => { if (token === speakToken && e.error !== 'interrupted' && e.error !== 'canceled') finishBrowser('読み上げ中にエラーが発生しました。', 'err'); };
       synth.speak(u);
     };
@@ -1167,7 +2151,7 @@
   function stopAll() {
     if (synth && (state.speaking || synth.speaking)) { speakToken++; synth.cancel(); }
     if (state.speaking) { state.speaking = false; highlight(-1); }
-    if (!$player.paused)$player.pause();
+    if (!$player.paused) $player.pause();
     if (!sampleAudio.paused) sampleAudio.pause();
     updateGenBtn();
   }
@@ -1230,7 +2214,8 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
-  $wavBtn.addEventListener('click', () => { if (!state.mixed) return; download(encodeWav(state.mixed, SAMPLE_RATE), fileBase() + '.wav'); });$mp3Btn.addEventListener('click', async () => {
+  $wavBtn.addEventListener('click', () => { if (!state.mixed) return; download(encodeWav(state.mixed, SAMPLE_RATE), fileBase() + '.wav'); });
+  $mp3Btn.addEventListener('click', async () => {
     if (!state.mixed) return;
     $mp3Btn.disabled = true;
     const prev = $status.textContent;
@@ -1261,6 +2246,9 @@
   if (prefs.repeat) $repeat.value = prefs.repeat;
   if (prefs.device) $device.value = prefs.device;
   if (prefs.engine === 'browser') document.querySelector('input[name=engine][value=browser]').checked = true;
+  if (prefs.intonation && document.querySelector(`input[name=intonation][value="${prefs.intonation}"]`)) {
+    document.querySelector(`input[name=intonation][value="${prefs.intonation}"]`).checked = true;
+  }
   if (prefs.ocrType && document.querySelector(`input[name=ocrType][value="${prefs.ocrType}"]`)) {
     document.querySelector(`input[name=ocrType][value="${prefs.ocrType}"]`).checked = true;
   }
