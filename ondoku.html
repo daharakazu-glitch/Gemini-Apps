@@ -407,7 +407,7 @@
   </main>
 
   <footer>
-    AI音声：Kokoro-82M（Apache-2.0）・TD-PSOLA イントネーション補正、文字認識：Gemini Vision (GAS中継) / Tesseract.js（Apache-2.0）
+    AI音声：Kokoro-82M（Apache-2.0）・単一周期TD-PSOLAイントネーション補正 (v2.2)、文字認識：Gemini Vision (GAS中継) / Tesseract.js（Apache-2.0）
   </footer>
 </div>
 
@@ -685,11 +685,15 @@
     return s.length % 2 ? s[m] : 0.5 * (s[m - 1] + s[m]);
   }
 
-  function analyzePitchFrames(audio, sr, fMin, fMax) {
-    const frameLen = Math.round(sr * 0.038);
-    const hop = Math.round(sr * 0.010);
+  function analyzePitchFrames(audio, sr, isMale) {
+    const fMin = isMale ? 50 : 75;
+    const fMax = isMale ? 290 : 440;
+    const modalMin = isMale ? 72 : 125;
+    const frameLen = Math.round(sr * 0.035);
+    const hop = Math.round(sr * 0.008);
     const minLag = Math.floor(sr / fMax);
     const maxLag = Math.ceil(sr / fMin);
+    const modalMaxLag = Math.ceil(sr / modalMin);
     const nCorr = frameLen - maxLag;
     if (nCorr <= 16) return [];
 
@@ -698,22 +702,30 @@
       const a = Math.abs(audio[i]);
       if (a > maxAbs) maxAbs = a;
     }
-    const rmsFloor = Math.max(0.008, maxAbs * 0.035);
+    const rmsFloor = Math.max(0.005, maxAbs * 0.022);
     const frames = [];
 
     for (let start = 0; start + frameLen <= audio.length; start += hop) {
-      let sumSq = 0, zc = 0;
+      let sumSq = 0, zc = 0, diffSq = 0;
       for (let i = 0; i < frameLen; i++) {
         const s = audio[start + i];
         sumSq += s * s;
-        if (i > 0 && ((s >= 0) !== (audio[start + i - 1] >= 0))) zc++;
+        if (i > 0) {
+          if ((s >= 0) !== (audio[start + i - 1] >= 0)) zc++;
+          const df = s - audio[start + i - 1];
+          diffSq += df * df;
+        }
       }
       const rms = Math.sqrt(sumSq / frameLen);
       const zcr = zc / frameLen;
+      const hfRatio = sumSq > 1e-9 ? diffSq / sumSq : 1;
       const center = start + (frameLen >> 1);
 
-      if (rms < rmsFloor || zcr > 0.24) {
-        frames.push({ sample: center, rms, f0: null, voiced: false });
+      // 語尾でボーカルフライ（声枯れ）になっても、低ゼロ交差率・低高域比の母音・鼻音・流音は有声として逃さず捕捉し、
+      // 逆に /s/, /t/, /k/, /f/, /sh/ などの無声子音（高ゼロ交差率・高域優勢）は確実に除外する
+      const sonorant = rms >= rmsFloor && zcr < 0.19 && hfRatio < 0.52;
+      if (!sonorant && (rms < rmsFloor || zcr > 0.215 || hfRatio > 0.62)) {
+        frames.push({ sample: center, rms, zcr, f0: null, voiced: false });
         continue;
       }
 
@@ -730,30 +742,36 @@
       }
 
       let bestTau = -1;
-      for (let tau = minLag; tau < maxLag; tau++) {
-        if (d[tau] < 0.22 && d[tau] <= d[tau - 1] && d[tau] <= d[tau + 1]) { bestTau = tau; break; }
+      for (let tau = minLag; tau < Math.min(maxLag, modalMaxLag); tau++) {
+        if (d[tau] < 0.24 && d[tau] <= d[tau - 1] && d[tau] <= d[tau + 1]) { bestTau = tau; break; }
       }
       if (bestTau < 0) {
-        let minVal = 0.32;
+        let minVal = sonorant ? 0.56 : 0.30;
         for (let tau = minLag; tau < maxLag; tau++) {
           if (d[tau] < minVal) { minVal = d[tau]; bestTau = tau; }
         }
       }
+
       if (bestTau > 0) {
         const y1 = d[bestTau - 1], y2 = d[bestTau], y3 = d[bestTau + 1];
         const denom = 2 * (2 * y2 - y1 - y3);
         const delta = denom !== 0 ? Math.max(-0.5, Math.min(0.5, (y3 - y1) / denom)) : 0;
-        frames.push({ sample: center, rms, f0: sr / (bestTau + delta), voiced: true });
+        frames.push({ sample: center, rms, zcr, f0: sr / (bestTau + delta), voiced: true });
+      } else if (sonorant) {
+        frames.push({ sample: center, rms, zcr, f0: null, voiced: true });
       } else {
-        frames.push({ sample: center, rms, f0: null, voiced: false });
+        frames.push({ sample: center, rms, zcr, f0: null, voiced: false });
       }
     }
 
-    const rawF0 = frames.map(f => f.f0);
-    for (let i = 1; i < frames.length - 1; i++) {
-      if (rawF0[i] && rawF0[i - 1] && rawF0[i + 1]) {
-        const a = [rawF0[i - 1], rawF0[i], rawF0[i + 1]].sort((x, y) => x - y);
-        frames[i].f0 = a[1];
+    const validF0 = frames.filter(f => f.f0 !== null).map(f => f.f0);
+    const medF0 = medianNum(validF0) || (isMale ? 125 : 220);
+    for (let i = 0; i < frames.length; i++) {
+      if (frames[i].voiced && frames[i].f0 === null) {
+        let p = null, n = null;
+        for (let j = i - 1; j >= 0; j--) if (frames[j].f0 !== null) { p = frames[j]; break; }
+        for (let j = i + 1; j < frames.length; j++) if (frames[j].f0 !== null) { n = frames[j]; break; }
+        frames[i].f0 = (p && n) ? (p.f0 + n.f0) * 0.5 : (p ? p.f0 : (n ? n.f0 : medF0));
       }
     }
     return frames;
@@ -785,52 +803,6 @@
     return out;
   }
 
-  function findPitchMarks(lpSlice, segLen, periodAtLocal) {
-    let posSum = 0, negSum = 0;
-    for (let i = 0; i < segLen; i++) {
-      const v = lpSlice[i];
-      if (v > 0) posSum += v * v; else negSum += v * v;
-    }
-    const pol = posSum >= negSum ? 1 : -1;
-
-    let bestIdx = segLen >> 1;
-    let bestScore = -Infinity;
-    for (let i = 2; i < segLen - 2; i++) {
-      const v = pol * lpSlice[i];
-      if (v >= pol * lpSlice[i - 1] && v >= pol * lpSlice[i + 1] && v > bestScore) {
-        bestScore = v;
-        bestIdx = i;
-      }
-    }
-
-    const pickNext = (curr, dir) => {
-      const T = periodAtLocal(curr);
-      const minStep = Math.max(20, Math.round(T * 0.72));
-      const maxStep = Math.round(T * 1.32);
-      const ideal = curr + dir * T;
-      const lo = dir > 0 ? curr + minStep : curr - maxStep;
-      const hi = dir > 0 ? curr + maxStep : curr - minStep;
-      if (lo < 0 || hi >= segLen) return -1;
-      let cand = -1, best = -Infinity;
-      for (let i = lo; i <= hi; i++) {
-        const v = pol * lpSlice[i];
-        const dist = (i - ideal) / (0.35 * T);
-        const score = v - 0.12 * Math.abs(bestScore) * dist * dist;
-        if (score > best) { best = score; cand = i; }
-      }
-      return cand;
-    };
-
-    const forward = [];
-    let c = bestIdx;
-    while (true) { const n = pickNext(c, +1); if (n < 0) break; forward.push(n); c = n; }
-    const backward = [];
-    c = bestIdx;
-    while (true) { const p = pickNext(c, -1); if (p < 0) break; backward.push(p); c = p; }
-    backward.reverse();
-    return [...backward, bestIdx, ...forward];
-  }
-
   function shapeTerminalIntonation(audio, {
     sr = SAMPLE_RATE,
     isMale = false,
@@ -841,100 +813,80 @@
     if (!audio || audio.length < sr * 0.18) return audio;
     if (contour === 'fall' && !forceFall) return audio;
 
-    const fMin = isMale ? 58 : 105;
-    const fMax = isMale ? 290 : 440;
-    const frames = analyzePitchFrames(audio, sr, fMin, fMax);
-    const voiced = frames.filter(f => f.voiced && f.f0 !== null);
+    const frames = analyzePitchFrames(audio, sr, isMale);
+    const voiced = frames.filter(f => f.voiced);
     if (voiced.length < 5) return audio;
 
-    // 連続した有声フレーム群にまとめる（40ms以内の微小ギャップは同一音節ランとして結合）
     const runs = [];
-    let curRun = [voiced[0]];
+    let cur = [voiced[0]];
     for (let i = 1; i < voiced.length; i++) {
-      if (voiced[i].sample - curRun[curRun.length - 1].sample <= Math.round(sr * 0.040)) {
-        curRun.push(voiced[i]);
-      } else {
-        runs.push(curRun);
-        curRun = [voiced[i]];
-      }
+      if (voiced[i].sample - cur[cur.length - 1].sample <= Math.round(sr * 0.028)) cur.push(voiced[i]);
+      else { runs.push(cur); cur = [voiced[i]]; }
     }
-    runs.push(curRun);
-    // 末尾のごく微小な1フレームノイズのみ除外（直前の有声ランから離れすぎた極小ノイズ対策）
-    while (runs.length > 1 && runs[runs.length - 1].length === 1 &&
-           runs[runs.length - 1][0].rms < medianNum(voiced.map(f => f.rms)) * 0.15) {
+    runs.push(cur);
+
+    const overallRms = medianNum(voiced.map(f => f.rms));
+    while (runs.length > 1 && runs[runs.length - 1].length <= 2 &&
+           medianNum(runs[runs.length - 1].map(f => f.rms)) < overallRms * 0.14) {
       runs.pop();
     }
 
-    const overallRms = medianNum(voiced.map(f => f.rms));
-    let nucleusRunIdx = runs.length - 1;
-    while (nucleusRunIdx > 0) {
-      const cand = runs[nucleusRunIdx];
-      if (cand.length < 4 || medianNum(cand.map(f => f.rms)) < overallRms * 0.20) nucleusRunIdx--;
-      else break;
-    }
-
     const finalRun = runs[runs.length - 1];
-    const vEndSample = Math.min(audio.length, finalRun[finalRun.length - 1].sample + Math.round(sr * 0.020));
-    const totalVoicedSpan = finalRun[finalRun.length - 1].sample - voiced[0].sample;
-    const targetWindowSamples = Math.round(Math.min(sr * 0.36, Math.max(sr * 0.22, totalVoicedSpan * 0.48)));
+    // 語末の /s/, /t/, /k/ などの無声子音手前で正確に終える
+    const vEnd = Math.min(audio.length, finalRun[finalRun.length - 1].sample + Math.round(sr * 0.008));
 
-    let startRunIdx = nucleusRunIdx;
-    while (startRunIdx > 0) {
-      const prevRun = runs[startRunIdx - 1];
-      const gapSamples = runs[startRunIdx][0].sample - prevRun[prevRun.length - 1].sample;
-      const currentSpan = vEndSample - runs[startRunIdx][0].sample;
-      const voicedCount = runs.slice(startRunIdx).reduce((acc, r) => acc + r.length, 0);
-      if (currentSpan >= targetWindowSamples && voicedCount >= 7) break;
-      const maxGap = voicedCount < 7 ? Math.round(sr * 0.165) : Math.round(sr * 0.110);
-      if (gapSamples <= maxGap) startRunIdx--;
+    // 最終語の核音節〜語尾を特定：
+    // すでに十分な有声長（>= 150ms かつ >= 14フレーム）がある単語（tennis, school, ready 等）は直前の単語へ越境しない。
+    // "isn't it?" の "it" や "ticket?" の "-et" のように末尾母音がごく短い場合のみ、無声閉鎖区間を越えて直前音節から滑らかに上げる。
+    let startIdx = runs.length - 1;
+    while (startIdx > 0 && (runs[startIdx].length < 4 || medianNum(runs[startIdx].map(f => f.rms)) < overallRms * 0.16)) {
+      startIdx--;
+    }
+    while (startIdx > 0) {
+      const curSpan = vEnd - runs[startIdx][0].sample;
+      const voicedFramesInSpan = runs.slice(startIdx).reduce((acc, r) => acc + r.length, 0);
+      if (curSpan >= Math.round(sr * 0.150) && voicedFramesInSpan >= 14) break;
+      const gap = runs[startIdx][0].sample - runs[startIdx - 1][runs[startIdx - 1].length - 1].sample;
+      const maxGap = voicedFramesInSpan < 13 ? Math.round(sr * 0.285) : Math.round(sr * 0.155);
+      if (gap <= maxGap) startIdx--;
       else break;
     }
-    const selectedRuns = runs.slice(startRunIdx);
 
-    let vStartSample = Math.max(0, selectedRuns[0][0].sample - Math.round(sr * 0.015));
-    if (vEndSample - vStartSample > Math.round(sr * 0.38)) {
-      vStartSample = vEndSample - Math.round(sr * 0.36);
-    }
+    const selectedRuns = runs.slice(startIdx);
+    let vStart = Math.max(0, selectedRuns[0][0].sample - Math.round(sr * 0.010));
+    if (vEnd - vStart > Math.round(sr * 0.42)) vStart = vEnd - Math.round(sr * 0.38);
+    const spanLen = Math.max(1, vEnd - vStart);
 
-    const bodyFrames = voiced.filter(f => f.sample < vStartSample);
-    const bodyF0 = bodyFrames.length >= 4
-      ? medianNum(bodyFrames.map(f => f.f0))
-      : medianNum(voiced.slice(0, Math.max(3, Math.ceil(voiced.length * 0.6))).map(f => f.f0));
-    const bodyRms = bodyFrames.length >= 4
-      ? medianNum(bodyFrames.map(f => f.rms))
-      : overallRms;
+    const preFrames = voiced.filter(f => f.sample < vStart);
+    const refPool = preFrames.length >= 4 ? preFrames : voiced;
+    const rawMed = medianNum(refPool.map(f => f.f0));
+    const modalPre = refPool.filter(f => f.f0 >= rawMed * 0.68);
+    const modalF0s = (modalPre.length ? modalPre : refPool).map(f => f.f0).sort((a, b) => a - b);
+    const bodyF0 = medianNum(modalF0s);
+    const p85BodyF0 = modalF0s[Math.min(modalF0s.length - 1, Math.floor(modalF0s.length * 0.85))] || bodyF0;
+    const bodyRms = medianNum(refPool.map(f => f.rms));
 
-    const tailFrames = voiced.filter(f => f.sample >= vStartSample && f.sample <= vEndSample);
+    const tailFrames = voiced.filter(f => f.sample >= vStart && f.sample <= vEnd);
     if (tailFrames.length < 3) return audio;
 
     const startF0 = medianNum(tailFrames.slice(0, Math.min(3, tailFrames.length)).map(f => f.f0));
-    const endF0 = medianNum(tailFrames.slice(-Math.min(4, tailFrames.length)).map(f => f.f0));
-    const last2F0 = medianNum(tailFrames.slice(-2).map(f => f.f0));
+    const last3F0 = medianNum(tailFrames.slice(-Math.min(3, tailFrames.length)).map(f => f.f0));
 
     const isRise = contour === 'rise';
-    const riseSemitones = strength === 'strong' ? 6.0 : 4.8;
-    const minSpanRiseST = strength === 'strong' ? 4.8 : 3.6;
-    const tailStretch = isRise ? (strength === 'strong' ? 1.08 : 1.06) : 1.0;
+    // 長文の文末下降（declination）や男性声の知覚特性を考慮した自然な上昇幅（6.6〜9.2半音）
+    const longBonus = audio.length > sr * 1.8 ? 0.6 : 0;
+    const baseRiseST = (isMale ? 7.6 : 6.6) + longBonus;
+    const riseST = strength === 'strong' ? baseRiseST + 1.6 : baseRiseST;
+    const tailStretch = isRise ? (strength === 'strong' ? 1.28 : 1.22) : 1.0;
 
-    let goalF0;
     if (isRise) {
-      goalF0 = Math.min(
-        fMax * 0.92,
-        Math.max(
-          bodyF0 * Math.pow(2, riseSemitones / 12),
-          startF0 * Math.pow(2, 2.6 / 12),
-          Math.min(bodyF0 * 1.05, startF0) * Math.pow(2, minSpanRiseST / 12)
-        )
-      );
-      const existingRiseFromBodyST = 12 * Math.log2(last2F0 / bodyF0);
-      const existingRiseSpanST = 12 * Math.log2(last2F0 / startF0);
-      if (existingRiseFromBodyST >= riseSemitones * 0.78 && existingRiseSpanST >= 2.6 && last2F0 >= endF0 * 0.97) {
-        return audio; // すでに自然な語尾上昇になっている場合はそのまま使う
+      const existBodyST = 12 * Math.log2(last3F0 / bodyF0);
+      const existSpanST = 12 * Math.log2(last3F0 / startF0);
+      if (existBodyST >= riseST * 0.85 && existSpanST >= 4.5 && last3F0 >= p85BodyF0 * 1.10) {
+        return audio;
       }
     } else {
-      // 手動で「↘ 下がる」が指定された場合、もし元音声の語尾が上がっていたら自然な下降調に落ち着かせる
-      if (last2F0 <= bodyF0 * 0.93 && last2F0 <= startF0 * 0.96) return audio;
-      goalF0 = Math.max(fMin * 1.12, bodyF0 * Math.pow(2, -4.0 / 12));
+      if (last3F0 <= bodyF0 * 0.92 && last3F0 <= startF0 * 0.95) return audio;
     }
 
     const f0AtSample = (samp) => {
@@ -950,14 +902,36 @@
       return bodyF0;
     };
 
-    const lpAudio = lowPassZeroPhase(audio.subarray(vStartSample, vEndSample), isMale ? 280 : 440, sr);
-    const spanLen = Math.max(1, vEndSample - vStartSample);
+    const entryF0 = Math.max(bodyF0 * 0.78, Math.min(bodyF0 * 1.18, f0AtSample(vStart)));
+    const lStarF0 = Math.min(entryF0, bodyF0 * 0.90);
+    const fMaxCap = isMale ? 250 : 400;
+    const fMinCap = isMale ? 68 : 125;
+    const peakClearanceF0 = p85BodyF0 * Math.pow(2, (strength === 'strong' ? 3.2 : 2.2) / 12);
+    const goalF0 = isRise
+      ? Math.min(fMaxCap, Math.max(bodyF0 * Math.pow(2, riseST / 12), lStarF0 * Math.pow(2, (riseST + 1.5) / 12), peakClearanceF0))
+      : Math.max(fMinCap, bodyF0 * Math.pow(2, -4.2 / 12));
+
+    const targetF0AtU = (u) => {
+      const uc = Math.max(0, Math.min(1, u));
+      if (isRise) {
+        // 英語 Yes/No 疑問文の典型的な Low-Rise (L* H-H%): 核音節で軽く L* へ落ち着いてから語尾へ滑らかに上昇
+        if (uc < 0.32) {
+          const w = 0.5 * (1 - Math.cos(Math.PI * (uc / 0.32)));
+          return entryF0 * Math.pow(lStarF0 / entryF0, w);
+        }
+        const v = (uc - 0.32) / 0.68;
+        return lStarF0 * Math.pow(goalF0 / lStarF0, Math.pow(v, 1.12));
+      }
+      return entryF0 * Math.pow(goalF0 / entryF0, Math.pow(uc, 1.15));
+    };
+
+    const lpAudio = lowPassZeroPhase(audio.subarray(vStart, vEnd), bodyF0 * 1.45, sr);
 
     const subRuns = [];
     for (const run of selectedRuns) {
-      const rStart = Math.max(vStartSample, run[0].sample - Math.round(sr * 0.014));
-      const rEnd = Math.min(vEndSample, run[run.length - 1].sample + Math.round(sr * 0.018));
-      if (rEnd - rStart >= Math.round(sr * 0.022)) subRuns.push([rStart, rEnd]);
+      const r0 = Math.max(vStart, run[0].sample - Math.round(sr * 0.008));
+      const r1 = Math.min(vEnd, run[run.length - 1].sample + Math.round(sr * 0.008));
+      if (r1 - r0 >= Math.round(sr * 0.020)) subRuns.push([r0, r1]);
     }
     if (!subRuns.length) return audio;
 
@@ -969,7 +943,7 @@
     }
 
     const pieces = [];
-    const xfadeLen = Math.round(sr * 0.008);
+    const xfadeLen = Math.round(sr * 0.007);
     const appendWithCrossfade = (chunks, nextSeg) => {
       if (!chunks.length) { chunks.push(nextSeg); return; }
       const prev = chunks[chunks.length - 1];
@@ -986,28 +960,57 @@
       chunks.push(blended);
     };
 
-    const anchorF0 = f0AtSample(vStartSample);
-    const targetF0AtU = (u) => {
-      const uc = Math.max(0, Math.min(1, u));
-      const startLog = Math.log2(anchorF0);
-      const goalLog = Math.log2(goalF0);
-      if (isRise) {
-        const dip = Math.sin(Math.PI * Math.min(1, uc / 0.45)) * 0.04;
-        const glide = Math.pow(uc, 1.42);
-        return Math.pow(2, startLog + (goalLog - startLog) * glide - dip * (1 - glide));
-      }
-      const glide = Math.pow(uc, 1.2);
-      return Math.pow(2, startLog + (goalLog - startLog) * glide);
-    };
-
+    const modalPeriod = sr / bodyF0;
     let cursor = 0;
     for (const [rStart, rEnd] of mergedRuns) {
       if (rStart > cursor) {
         appendWithCrossfade(pieces, audio.slice(cursor, Math.min(audio.length, rStart + xfadeLen)));
       }
       const segLen = rEnd - rStart;
-      const lpSlice = lpAudio.subarray(rStart - vStartSample, rEnd - vStartSample);
-      const marks = findPitchMarks(lpSlice, segLen, (localIdx) => sr / f0AtSample(rStart + localIdx));
+      const lpSlice = lpAudio.subarray(rStart - vStart, rEnd - vStart);
+
+      let posSum = 0, negSum = 0;
+      for (let i = 0; i < segLen; i++) {
+        const v = lpSlice[i];
+        if (v > 0) posSum += v * v; else negSum += v * v;
+      }
+      const pol = posSum >= negSum ? 1 : -1;
+
+      const searchEnd = Math.max(4, Math.min(segLen - 2, Math.round(segLen * 0.45)));
+      let bestIdx = 2, bestScore = -Infinity;
+      for (let i = 2; i < searchEnd; i++) {
+        const v = pol * lpSlice[i];
+        if (v >= pol * lpSlice[i - 1] && v >= pol * lpSlice[i + 1] && v > bestScore) {
+          bestScore = v; bestIdx = i;
+        }
+      }
+
+      const pickNext = (curr, dir) => {
+        const localF0 = Math.max(bodyF0 * 0.62, f0AtSample(rStart + curr));
+        const T = sr / localF0;
+        const minStep = Math.max(20, Math.round(Math.min(T, modalPeriod) * 0.65));
+        const maxStep = Math.round(Math.max(T, modalPeriod) * 1.48);
+        const lo = dir > 0 ? curr + minStep : curr - maxStep;
+        const hi = dir > 0 ? curr + maxStep : curr - minStep;
+        if (lo < 0 || hi >= segLen) return -1;
+        let cand = -1, best = -Infinity;
+        const ideal = curr + dir * T;
+        for (let i = lo; i <= hi; i++) {
+          const v = pol * lpSlice[i];
+          const dist = (i - ideal) / (0.45 * T);
+          const score = v - 0.08 * Math.abs(bestScore) * dist * dist;
+          if (score > best) { best = score; cand = i; }
+        }
+        return cand;
+      };
+
+      const fwd = [], bwd = [];
+      let c = bestIdx;
+      while (true) { const n = pickNext(c, +1); if (n < 0) break; fwd.push(n); c = n; }
+      c = bestIdx;
+      while (true) { const p = pickNext(c, -1); if (p < 0) break; bwd.push(p); c = p; }
+      bwd.reverse();
+      const marks = [...bwd, bestIdx, ...fwd];
 
       if (marks.length < 3) {
         appendWithCrossfade(pieces, audio.slice(rStart, Math.min(audio.length, rEnd + xfadeLen)));
@@ -1015,90 +1018,128 @@
         continue;
       }
 
+      for (let k = 0; k < marks.length; k++) {
+        const base = rStart + marks[k];
+        let bestOff = 0, bestVal = -Infinity;
+        for (let off = -5; off <= 5; off++) {
+          const idx = base + off;
+          if (idx >= rStart && idx < rEnd) {
+            const val = pol * audio[idx];
+            if (val > bestVal) { bestVal = val; bestOff = off; }
+          }
+        }
+        marks[k] += bestOff;
+      }
+
       const markPeriods = marks.map((m, idx) => {
-        const dPrev = idx > 0 ? m - marks[idx - 1] : (marks[1] - marks[0]);
-        const dNext = idx < marks.length - 1 ? marks[idx + 1] - m : dPrev;
-        return 0.5 * (dPrev + dNext);
+        const dp = idx > 0 ? m - marks[idx - 1] : (marks[1] - marks[0]);
+        const dn = idx < marks.length - 1 ? marks[idx + 1] - m : dp;
+        return 0.5 * (dp + dn);
       });
 
-      const uMid = ((rStart + rEnd) * 0.5 - vStartSample) / spanLen;
-      const stretch = 1 + (tailStretch - 1) * Math.max(0, uMid);
-      const outLen = Math.max(16, Math.round(segLen * stretch));
-      const synBuf = new Float32Array(outLen);
-      const winSum = new Float32Array(outLen);
+      // ボーカルフライ特有の周期ごとの音量ガタつき（シマー）を滑らかに整える
+      const markRms = marks.map((m, idx) => {
+        const rad = Math.min(200, Math.round(markPeriods[idx] * 0.6));
+        let sq = 0, cnt = 0;
+        for (let j = -rad; j <= rad; j++) {
+          const p = rStart + m + j;
+          if (p >= 0 && p < audio.length) { sq += audio[p] * audio[p]; cnt++; }
+        }
+        return cnt ? Math.sqrt(sq / cnt) : bodyRms;
+      });
+      const smoothMarkRms = markRms.map((r, idx) => {
+        let s = 0, cnt = 0;
+        for (let d = -2; d <= 2; d++) {
+          if (idx + d >= 0 && idx + d < markRms.length) {
+            s += Math.max(r, markRms[idx + d] * 0.85);
+            cnt++;
+          }
+        }
+        return cnt ? s / cnt : r;
+      });
 
-      let synPos = marks[0] * stretch;
-      const synMarks = [];
-      let backPos = synPos;
-      while (backPos - markPeriods[0] >= 0) {
-        backPos -= markPeriods[0];
-        synMarks.unshift(backPos);
+      // 英語の疑問文らしい語尾母音の自然な伸び（phrase-final lengthening）を付与
+      const NMAP = 128;
+      const outTimeMap = new Float64Array(NMAP + 1);
+      for (let i = 1; i <= NMAP; i++) {
+        const localMid = ((i - 0.5) / NMAP) * segLen;
+        const u = Math.max(0, Math.min(1, (rStart + localMid - vStart) / spanLen));
+        const st = u < 0.25 ? 1.0 : 1 + (tailStretch - 1) * Math.pow((u - 0.25) / 0.75, 0.8);
+        outTimeMap[i] = outTimeMap[i - 1] + (segLen / NMAP) * st;
       }
+      const outLen = Math.max(16, Math.round(outTimeMap[NMAP]));
+      const mapOutToLocalSrc = (oPos) => {
+        if (oPos <= 0) return 0;
+        if (oPos >= outTimeMap[NMAP]) return segLen - 1;
+        let lo = 0, hi = NMAP;
+        while (lo < hi - 1) {
+          const mid = (lo + hi) >> 1;
+          if (outTimeMap[mid] <= oPos) lo = mid; else hi = mid;
+        }
+        const frac = (oPos - outTimeMap[lo]) / Math.max(1e-6, outTimeMap[hi] - outTimeMap[lo]);
+        return ((lo + frac) / NMAP) * segLen;
+      };
+
+      const synMarks = [];
+      let synPos = 0;
       while (synPos < outLen) {
-        synMarks.push(synPos);
-        const srcPos = synPos / stretch;
-        const globalSample = rStart + srcPos;
-        const u = (globalSample - vStartSample) / spanLen;
-        const origF0 = f0AtSample(globalSample);
-        const idealF0 = targetF0AtU(u);
-        const desF0 = isRise
-          ? Math.max(origF0 * (1 - Math.pow(Math.max(0, u), 1.2)), idealF0)
-          : Math.min(origF0 * (1 - Math.pow(Math.max(0, u), 1.2)) + idealF0 * Math.pow(Math.max(0, u), 1.2), idealF0);
-        const ratio = isRise
-          ? Math.max(0.85, Math.min(2.65, desF0 / origF0))
-          : Math.max(0.60, Math.min(1.15, desF0 / origF0));
-        const Tsyn = Math.max(20, (sr / origF0) / ratio);
+        const localSrc = mapOutToLocalSrc(synPos);
+        const u = Math.max(0, Math.min(1, (rStart + localSrc - vStart) / spanLen));
+        const desF0 = targetF0AtU(u);
+        const Tsyn = Math.max(24, sr / desF0);
+        synMarks.push({ synPos, localSrc, u, Tsyn });
         synPos += Tsyn;
       }
 
-      const maxModalPeriod = sr / (bodyF0 * 0.65);
+      const synBuf = new Float32Array(outLen);
+      const winSum = new Float32Array(outLen);
+
       let kIdx = 0;
-      for (const sPos of synMarks) {
-        const srcPos = sPos / stretch;
-        while (kIdx < marks.length - 1 && Math.abs(marks[kIdx + 1] - srcPos) <= Math.abs(marks[kIdx] - srcPos)) {
+      for (let m = 0; m < synMarks.length; m++) {
+        const sm = synMarks[m];
+        while (kIdx < marks.length - 1 && Math.abs(marks[kIdx + 1] - sm.localSrc) <= Math.abs(marks[kIdx] - sm.localSrc)) {
           kIdx++;
         }
         const centerSrc = rStart + marks[kIdx];
-        const T = isRise ? Math.min(markPeriods[kIdx], maxModalPeriod) : markPeriods[kIdx];
-        const radius = Math.round(T * 1.05);
-        const centerOut = Math.round(sPos);
+        const centerOut = Math.round(sm.synPos);
 
-        let rawGain = 1.0;
-        if (isRise) {
-          const u = Math.max(0, Math.min(1, (rStart + srcPos - vStartSample) / spanLen));
-          let localRms = 0, rmsCnt = 0;
-          const rmsRad = Math.min(radius, 240);
-          for (let j = -rmsRad; j <= rmsRad; j += 4) {
-            const idx = centerSrc + j;
-            if (idx >= 0 && idx < audio.length) { localRms += audio[idx] * audio[idx]; rmsCnt++; }
-          }
-          localRms = rmsCnt ? Math.sqrt(localRms / rmsCnt) : bodyRms;
-          const endTaper = u > 0.88 ? (1 - (u - 0.88) / 0.12) : 1.0;
-          const targetRms = bodyRms * 0.58;
-          if (localRms > bodyRms * 0.08 && localRms < targetRms) {
-            rawGain = 1 + (Math.min(1.48, targetRms / localRms) - 1) * Math.sin(Math.PI * 0.5 * Math.min(1, u * 1.5)) * endTaper;
+        // 単一ピッチ周期 COLA ハニング窓：合成周期 Tsyn に窓半径を合わせることで、
+        // 隣接グレインに旧ピッチの複数パルスが混入してピッチ上昇が打ち消される現象を完全に防ぐ
+        const dLeft = m > 0 ? centerOut - Math.round(synMarks[m - 1].synPos) : Math.round(sm.Tsyn);
+        const dRight = m < synMarks.length - 1 ? Math.round(synMarks[m + 1].synPos) - centerOut : Math.round(sm.Tsyn);
+        const maxAllow = Math.round(markPeriods[kIdx] * 1.08);
+        const radLeft = Math.max(12, Math.min(dLeft, maxAllow));
+        const radRight = Math.max(12, Math.min(dRight, maxAllow));
+
+        const curRms = Math.max(1e-4, markRms[kIdx]);
+        let gain = Math.min(1.5, smoothMarkRms[kIdx] / curRms);
+        if (isRise && sm.u > 0.25) {
+          const endTaper = sm.u > 0.90 ? (1 - (sm.u - 0.90) / 0.10) : 1.0;
+          const targetRms = bodyRms * 0.70;
+          if (smoothMarkRms[kIdx] > bodyRms * 0.06 && smoothMarkRms[kIdx] < targetRms) {
+            const lift = Math.min(1.85, targetRms / smoothMarkRms[kIdx]);
+            gain *= 1 + (lift - 1) * Math.sin(Math.PI * 0.5 * Math.min(1, (sm.u - 0.25) / 0.50)) * endTaper;
           }
         }
+        gain = Math.min(2.2, gain);
 
-        for (let n = -radius; n <= radius; n++) {
+        for (let n = -radLeft; n <= radRight; n++) {
           const outIdx = centerOut + n;
           const inIdx = centerSrc + n;
           if (outIdx < 0 || outIdx >= outLen || inIdx < 0 || inIdx >= audio.length) continue;
-          const w = 0.5 * (1 + Math.cos(Math.PI * n / radius));
-          synBuf[outIdx] += audio[inIdx] * w * rawGain;
+          const rad = n < 0 ? radLeft : radRight;
+          const w = 0.5 * (1 + Math.cos(Math.PI * n / rad));
+          synBuf[outIdx] += audio[inIdx] * w * gain;
           winSum[outIdx] += w;
         }
       }
 
       for (let i = 0; i < outLen; i++) {
-        const ws = winSum[i];
-        if (ws > 0.95) {
-          synBuf[i] /= ws;
-        } else {
-          const srcIdx = Math.min(audio.length - 1, rStart + Math.round(i / stretch));
-          const alpha = Math.max(0, Math.min(1, ws / 0.95));
-          const normVal = ws > 1e-4 ? synBuf[i] / Math.max(0.5, ws) : audio[srcIdx];
-          synBuf[i] = audio[srcIdx] * (1 - alpha) + normVal * alpha;
+        if (winSum[i] > 1e-3) synBuf[i] /= winSum[i];
+        if (i < xfadeLen) {
+          const w = i / xfadeLen;
+          const origIdx = Math.min(audio.length - 1, rStart + i);
+          synBuf[i] = audio[origIdx] * (1 - w) + synBuf[i] * w;
         }
         if (synBuf[i] > 0.98) synBuf[i] = 0.98;
         else if (synBuf[i] < -0.98) synBuf[i] = -0.98;
@@ -1895,7 +1936,11 @@
       state.clipKey = key;
       highlight(-1);
       remix();
-      setStatus(`できあがりました（${list.length} 文・${formatTime(state.mixed.length / SAMPLE_RATE)}）。再生しています。保存もできます。`, 'ok');
+      const riseCnt = intonationMode() === 'off'
+        ? list.filter((s, idx) => getEffectiveTone(idx, s).manual && getEffectiveTone(idx, s).contour === 'rise').length
+        : list.filter((s, idx) => getEffectiveTone(idx, s).contour === 'rise').length;
+      const toneNote = riseCnt > 0 ? `・語尾上昇 ${riseCnt} 文` : '';
+      setStatus(`できあがりました（${list.length} 文${toneNote}・${formatTime(state.mixed.length / SAMPLE_RATE)}）。再生しています。保存もできます。`, 'ok');
       $player.currentTime = 0;
       state.lastStoppedSegIdx = -1;
       playAudio($player, () => setStatus('できあがりました。下のプレーヤーの ▶ を押すと再生できます。', 'ok'));
@@ -1946,7 +1991,11 @@
     $player.classList.remove('hidden');
     $mp3Btn.disabled = $wavBtn.disabled = false;
     if (state.clips && !state.busy && !isStale()) {
-      setStatus(`できあがりました（${state.clips.length} 文・${formatTime(out.length / SAMPLE_RATE)}）。再生や保存ができます。`, 'ok');
+      const riseCnt = intonationMode() === 'off'
+        ? state.sentences.filter((s, idx) => getEffectiveTone(idx, s).manual && getEffectiveTone(idx, s).contour === 'rise').length
+        : state.sentences.filter((s, idx) => getEffectiveTone(idx, s).contour === 'rise').length;
+      const toneNote = riseCnt > 0 ? `・語尾上昇 ${riseCnt} 文` : '';
+      setStatus(`できあがりました（${state.clips.length} 文${toneNote}・${formatTime(out.length / SAMPLE_RATE)}）。再生や保存ができます。`, 'ok');
     }
   }
 
