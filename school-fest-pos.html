@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Tailwind CSS license:
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--> 
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学校祭 レジ・売上・在庫管理（サンプル）</title>
+    <!-- Tailwind CSS (デザイン用) -->
+    <style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-5{bottom:1.25rem}.left-3{left:.75rem}.right-5{right:1.25rem}.top-0{top:0}.top-1\/2{top:50%}.top-20{top:5rem}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-1{margin-left:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-\[calc\(100vh-140px\)\]{height:calc(100vh - 140px)}.h-full{height:100%}.max-h-60{max-height:15rem}.min-h-screen{min-height:100vh}.w-1\/2{width:50%}.w-10{width:2.5rem}.w-16{width:4rem}.w-6{width:1.5rem}.w-full{width:100%}.max-w-7xl{max-width:80rem}.max-w-\[180px\]{max-width:180px}.max-w-md{max-width:28rem}.flex-grow{flex-grow:1}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%}.-translate-y-1\/2,.translate-y-0{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px}.translate-y-20{--tw-translate-y:5rem}.transform,.translate-y-20{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-x-2>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.5rem*var(--tw-space-x-reverse));margin-left:calc(.5rem*(1 - var(--tw-space-x-reverse)))}.space-x-3>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.75rem*var(--tw-space-x-reverse));margin-left:calc(.75rem*(1 - var(--tw-space-x-reverse)))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-b-2xl{border-bottom-right-radius:1rem;border-bottom-left-radius:1rem}.rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/80{border-color:rgba(226,232,240,.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-indigo-700\/60{background-color:rgba(67,56,202,.6)}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/50{background-color:rgba(248,250,252,.5)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900\/60{background-color:rgba(15,23,42,.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21/var(--tw-bg-opacity,1))}.p-1{padding:.25rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:.75rem}.pl-8{padding-left:2rem}.pr-1{padding-right:.25rem}.pr-2{padding-right:.5rem}.pr-3{padding-right:.75rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-indigo-100{--tw-text-opacity:1;color:rgb(224 231 255/var(--tw-text-opacity,1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248/var(--tw-text-opacity,1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-purple-500{--tw-text-opacity:1;color:rgb(168 85 247/var(--tw-text-opacity,1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-0{opacity:0}.opacity-100{opacity:1}.opacity-30{opacity:.3}.opacity-60{opacity:.6}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-inner,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.duration-300{transition-duration:.3s}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:text-indigo-600:hover{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-rose-700:hover{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241/var(--tw-ring-opacity,1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:scale-95:active,.active\:scale-\[0\.98\]:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:bg-slate-300:disabled{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}@media (min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:768px){.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.md\:p-6{padding:1.5rem}.md\:text-2xl{font-size:1.5rem;line-height:2rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}}@media (min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}@media (min-width:1280px){.xl\:col-span-4{grid-column:span 4/span 4}.xl\:col-span-8{grid-column:span 8/span 8}}
+</style>
+    <!-- FontAwesome (アイコン用) -->
+    <link rel="stylesheet" href="school-fest-assets/icons.css">
+    <!-- Chart.js (売上グラフ用) -->
+    <script src="school-fest-assets/chart.umd.js"></script>
+    <!-- Google Fonts -->
+    <style>
+        body {
+            font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-3">
+                <span class="bg-yellow-400 text-indigo-950 font-extrabold px-3 py-1 rounded-full text-xs uppercase tracking-wider">サンプル・3年B組</span>
+                <h1 class="text-xl md:text-2xl font-black tracking-tight" id="app-title">ほくほくフランク＆ドリンク店</h1>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-indigo-700/60 p-1 rounded-xl text-sm font-bold shadow-inner">
+                <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn active px-4 py-2 rounded-lg transition duration-200 flex items-center space-x-2 bg-white text-indigo-700 shadow">
+                    <i class="fa-solid fa-[#fa5252] fa-cash-register"></i>
+                    <span>レジ会計</span>
+                </button>
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-lg transition duration-200 flex items-center space-x-2 text-indigo-100 hover:text-white">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>売上・分析</span>
+                </button>
+                <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn px-4 py-2 rounded-lg transition duration-200 flex items-center space-x-2 text-indigo-100 hover:text-white">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>商品・在庫</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+        <aside class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-slate-700"><strong>学校祭向けサンプル</strong>：架空の商品で試せるローカルの会計・在庫管理ツールです。決済・送金処理は行いません。記録はこのブラウザにのみ保存され、他端末同期やバックアップはありません。個人情報を入力せず、必要に応じてCSVを保存してください。</aside>
+
+
+        <!-- VIEW 1: POS / REGISTER -->
+        <section id="view-pos" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left: Product Catalog (8 cols) -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+                <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                    <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-utensils text-indigo-500"></i> 商品選択
+                    </h2>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-500 rounded-md">タップでカートに追加</span>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <!-- Dynamic Product Cards Injection -->
+                </div>
+            </div>
+
+            <!-- Right: Cart & Checkout (5 cols) -->
+            <div class="lg:col-span-5 xl:col-span-4">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200/80 flex flex-col h-[calc(100vh-140px)] sticky top-20">
+                    
+                    <!-- Cart Header -->
+                    <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 rounded-t-2xl">
+                        <h2 class="font-extrabold text-slate-800 text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-cart-shopping text-indigo-600"></i> 注文リスト
+                        </h2>
+                        <button onclick="clearCart()" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50 transition">
+                            <i class="fa-solid fa-trash-can"></i> カート全消去
+                        </button>
+                    </div>
+
+                    <!-- Cart Item List -->
+                    <div id="cart-list" class="flex-grow overflow-y-auto p-4 space-y-3 divide-y divide-slate-100">
+                        <!-- Empty state by default -->
+                        <div id="cart-empty" class="h-full flex flex-col items-center justify-center text-slate-400 py-10">
+                            <i class="fa-solid fa-basket-shopping text-5xl mb-3 opacity-30"></i>
+                            <p class="text-sm font-medium">商品をタップして追加してください</p>
+                        </div>
+                    </div>
+
+                    <!-- Checkout Box -->
+                    <div class="p-5 border-t border-slate-200 bg-slate-50 rounded-b-2xl space-y-4">
+                        <!-- Total Amount -->
+                        <div class="flex justify-between items-baseline">
+                            <span class="text-sm font-bold text-slate-500">合計金額</span>
+                            <span class="text-3xl font-black text-slate-800">¥<span id="cart-total">0</span></span>
+                        </div>
+
+                        <!-- Cash Received & Change Calculation -->
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex justify-between items-center">
+                                <label for="cash-input" class="text-xs font-bold text-slate-600">お預かり金額</label>
+                                <div class="flex gap-1">
+                                    <button onclick="quickCash(500)" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 rounded">¥500</button>
+                                    <button onclick="quickCash(1000)" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 rounded">¥1,000</button>
+                                    <button onclick="quickCash('exact')" class="px-2 py-0.5 text-xs bg-indigo-50 hover:bg-indigo-100 font-bold text-indigo-600 rounded">ピッタリ</button>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">¥</span>
+                                <input type="number" id="cash-input" oninput="calculateChange()" placeholder="0" class="w-full pl-8 pr-3 py-2 text-xl font-bold rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right">
+                            </div>
+                            
+                            <!-- Change Result -->
+                            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+                                <span class="text-xs font-bold text-slate-500">お釣り</span>
+                                <span class="text-xl font-black" id="change-display">¥0</span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Order Button -->
+                        <button id="checkout-btn" onclick="processCheckout()" disabled class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-lg rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> 会計を確定する
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: DASHBOARD & ANALYTICS -->
+        <section id="view-dashboard" class="hidden space-y-6">
+            
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">総売上高</p>
+                    <p class="text-2xl md:text-3xl font-black text-indigo-600">¥<span id="stat-total-sales">0</span></p>
+                    <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-sack-dollar text-emerald-500"></i> 累計獲得金額</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">注文回数</p>
+                    <p class="text-2xl md:text-3xl font-black text-slate-800"><span id="stat-order-count">0</span><span class="text-sm font-normal ml-1">回</span></p>
+                    <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-receipt text-indigo-500"></i> 総会計数</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">総販売個数</p>
+                    <p class="text-2xl md:text-3xl font-black text-slate-800"><span id="stat-item-count">0</span><span class="text-sm font-normal ml-1">個</span></p>
+                    <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-box text-amber-500"></i> 商品売上総数</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">客単価</p>
+                    <p class="text-2xl md:text-3xl font-black text-slate-800">¥<span id="stat-avg-value">0</span></p>
+                    <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-user-tag text-purple-500"></i> 1注文あたりの平均</p>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Product Sales Breakdown Chart -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <h3 class="font-bold text-slate-700 text-base mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-indigo-500"></i> 商品別売上割合
+                    </h3>
+                    <div class="h-64 relative">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sales History & CSV Download -->
+                <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-history text-indigo-500"></i> 最近の取引
+                        </h3>
+                        <button onclick="downloadCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-file-csv"></i> CSV出力
+                        </button>
+                    </div>
+                    
+                    <div id="recent-sales-list" class="flex-grow overflow-y-auto max-h-60 space-y-2 pr-1 hide-scrollbar">
+                        <!-- Transaction history elements will go here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: INVENTORY & SETTINGS -->
+        <section id="view-inventory" class="hidden space-y-6">
+            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">商品登録・在庫管理</h2>
+                    <p class="text-xs text-slate-500">商品の価格・初期在庫の変更や追加を行えます</p>
+                </div>
+                <button onclick="openProductModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> 新規商品を追加
+                </button>
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                                <th class="p-4">商品名</th>
+                                <th class="p-4">単価</th>
+                                <th class="p-4">現在の在庫</th>
+                                <th class="p-4">累計売上数</th>
+                                <th class="p-4 text-center">在庫クイック追加</th>
+                                <th class="p-4 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Emergency Reset & Demo Data -->
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h4 class="font-bold text-rose-800 text-sm">データ管理エリア</h4>
+                    <p class="text-xs text-rose-600">テスト用の初期データ読み込みや全データ削除を行えます</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="loadDemoData()" class="px-3 py-1.5 bg-white border border-rose-300 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg transition">
+                        デモデータを復元
+                    </button>
+                    <button onclick="resetAllData()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition">
+                        全データを消去
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Add/Edit Product -->
+    <div id="product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 transform transition-all">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-800" id="modal-title">商品を登録・編集</h3>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4">
+                <input type="hidden" id="prod-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">商品名</label>
+                    <input type="text" id="prod-name" maxlength="100" required placeholder="例: フランクフルト" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">販売価格 (円)</label>
+                        <input type="number" id="prod-price" min="0" max="10000000" step="1" required placeholder="300" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">初期在庫 (個)</label>
+                        <input type="number" id="prod-stock" min="0" max="10000000" step="1" required placeholder="50" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">表示アイコン (FontAwesome)</label>
+                    <select id="prod-icon" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                        <option value="fa-hotdog">🌭 フランクフルト / ホットドッグ</option>
+                        <option value="fa-glass-water">🥤 ドリンク / ジュース</option>
+                        <option value="fa-bowl-rice">🍜 焼きそば / ラーメン</option>
+                        <option value="fa-cookie">🍪 クッキー / お菓子</option>
+                        <option value="fa-ice-cream">🍦 アイスクリーム</option>
+                        <option value="fa-box">📦 その他</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeProductModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl transition">キャンセル</button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow transition">保存する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-3 transform translate-y-20 opacity-0 transition duration-300 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+        <span id="toast-msg" class="text-sm font-bold">メッセージ</span>
+    </div>
+
+    <script>
+        // デフォルト初期商品データ
+        const DEFAULT_PRODUCTS = [
+            { id: '1', name: '特製フランクフルト', price: 300, stock: 50, sold: 0, icon: 'fa-hotdog' },
+            { id: '2', name: 'キンキンラムネ', price: 150, stock: 80, sold: 0, icon: 'fa-glass-water' },
+            { id: '3', name: 'ソース焼きそば', price: 400, stock: 40, sold: 0, icon: 'fa-bowl-rice' },
+            { id: '4', name: 'かき氷 (イチゴ)', price: 200, stock: 60, sold: 0, icon: 'fa-ice-cream' }
+        ];
+
+        // アプリ状態
+        const ICONS = new Set(['fa-hotdog','fa-glass-water','fa-bowl-rice','fa-cookie','fa-ice-cream','fa-box']);
+        const cleanIcon = x => ICONS.has(x) ? x : 'fa-box';
+        const escapeHtml = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeId = x => typeof x==='string' && /^[A-Za-z0-9_-]{1,80}$/.test(x);
+        const intOk = x => Number.isSafeInteger(x) && x>=0 && x<=10000000;
+        const validProduct = p => p && safeId(p.id) && typeof p.name==='string' && p.name.length<=100 && intOk(p.price) && intOk(p.stock) && intOk(p.sold);
+        const validTxItem = p => p && safeId(p.id) && typeof p.name==='string' && p.name.length<=100 && intOk(p.price) && intOk(p.qty) && p.qty>0;
+        const validTx = tx => tx && safeId(tx.id) && !Number.isNaN(Date.parse(tx.timestamp)) && Array.isArray(tx.items) && tx.items.every(validTxItem) && [tx.total,tx.cash,tx.change].every(Number.isSafeInteger);
+        const csvCell = value => {
+            let t=String(value??''); if (/^[\s]*[=+@-]/.test(t) || /^[\t\r\n]/.test(t)) t="'"+t;
+            return '"'+t.replace(/"/g,'""')+'"';
+        };
+        let products = [];
+        let salesHistory = [];
+        let cart = [];
+        let salesChartInstance = null;
+
+        // アプリ起動時の初期化
+        window.onload = function() {
+            loadData();
+            renderProducts();
+            renderCart();
+            renderInventoryTable();
+            renderDashboard();
+        };
+
+        // ローカルストレージ同期
+        function loadData() {
+            try {
+                const savedProducts = localStorage.getItem('school_fest_products');
+                const savedSales = localStorage.getItem('school_fest_sales');
+                const p = savedProducts ? JSON.parse(savedProducts) : DEFAULT_PRODUCTS.map(x=>({...x}));
+                const t = savedSales ? JSON.parse(savedSales) : [];
+                if(!Array.isArray(p)||!Array.isArray(t)||!p.every(validProduct)||!t.every(validTx))throw new Error('invalid data');
+                products=p.map(x=>({...x,icon:cleanIcon(x.icon)}));salesHistory=t;
+            } catch(e) {
+                products=DEFAULT_PRODUCTS.map(x=>({...x}));salesHistory=[];
+                showToast('保存データを読み込めませんでした。表示はサンプルです。','warning');
+            }
+        }
+
+        function saveData() {
+            try{localStorage.setItem('school_fest_products', JSON.stringify(products));localStorage.setItem('school_fest_sales', JSON.stringify(salesHistory));return true;}catch(e){showToast('記録を保存できません。CSVを保存して安全な環境で利用してください。','warning');return false;}
+        }
+
+        // タブ切り替え制御
+        function switchTab(tabName) {
+            ['pos', 'dashboard', 'inventory'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('bg-white', 'text-indigo-700', 'shadow');
+                document.getElementById(`tab-${t}`).classList.add('text-indigo-100');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('bg-white', 'text-indigo-700', 'shadow');
+            activeTab.classList.remove('text-indigo-100');
+
+            if (tabName === 'dashboard') {
+                renderDashboard();
+            } else if (tabName === 'inventory') {
+                renderInventoryTable();
+            }
+        }
+
+        // --- 1. レジ (POS) 機能 ---
+
+        // 商品カード一覧の描画
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            products.forEach(p => {
+                const isOutOfStock = p.stock <= 0;
+                const card = document.createElement('div');
+                card.className = `bg-white p-4 rounded-2xl border transition duration-200 flex flex-col justify-between ${
+                    isOutOfStock ? 'border-slate-200 opacity-60' : 'border-slate-200/80 hover:border-indigo-400 hover:shadow-md cursor-pointer active:scale-95'
+                }`;
+                
+                if (!isOutOfStock) {
+                    card.onclick = () => addToCart(p.id);
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid ${cleanIcon(p.icon)}"></i>
+                            </div>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${p.stock <= 5 ? 'bg-rose-100 text-rose-600' : 'bg-slate-100 text-slate-500'}">
+                                残り ${p.stock}個
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm leading-tight mb-1">${escapeHtml(p.name)}</h3>
+                        <p class="text-lg font-black text-indigo-600">¥${p.price.toLocaleString()}</p>
+                    </div>
+                    <button ${isOutOfStock ? 'disabled' : ''} class="mt-3 w-full py-1.5 rounded-lg text-xs font-bold transition ${
+                        isOutOfStock ? 'bg-slate-200 text-slate-400' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white'
+                    }">
+                        ${isOutOfStock ? '売り切れ' : '+ 追加'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // カート操作ロジック
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock <= 0) return;
+
+            const cartItem = cart.find(item => item.id === productId);
+            const currentCartQty = cartItem ? cartItem.qty : 0;
+
+            if (currentCartQty + 1 > product.stock) {
+                showToast('在庫の上限に達しています！', 'warning');
+                return;
+            }
+
+            if (cartItem) {
+                cartItem.qty++;
+            } else {
+                cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });
+            }
+
+            renderCart();
+        }
+
+        function updateCartQty(productId, delta) {
+            const cartItem = cart.find(item => item.id === productId);
+            const product = products.find(p => p.id === productId);
+            if (!cartItem || !product) return;
+
+            if (delta > 0 && cartItem.qty + delta > product.stock) {
+                showToast('在庫の上限に達しています！', 'warning');
+                return;
+            }
+
+            cartItem.qty += delta;
+
+            if (cartItem.qty <= 0) {
+                cart = cart.filter(item => item.id !== productId);
+            }
+
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            document.getElementById('cash-input').value = '';
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-list');
+            const emptyState = document.getElementById('cart-empty') || (()=>{const el=document.createElement('div');el.id='cart-empty';el.className='h-full flex flex-col items-center justify-center text-slate-400 py-10';el.innerHTML='<i class="fa-solid fa-basket-shopping text-5xl mb-3 opacity-30"></i><p class="text-sm font-medium">商品をタップして追加してください</p>';return el;})();
+            
+            // リスト全消去 (Empty要素以外)
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                container.appendChild(emptyState);
+                document.getElementById('cart-total').innerText = '0';
+                document.getElementById('checkout-btn').disabled = true;
+                calculateChange();
+                return;
+            }
+
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center py-2';
+                div.innerHTML = `
+                    <div class="flex-grow pr-2">
+                        <p class="font-bold text-slate-800 text-sm">${escapeHtml(item.name)}</p>
+                        <p class="text-xs text-slate-400">¥${item.price.toLocaleString()} × ${item.qty}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="flex items-center bg-slate-100 rounded-lg p-1">
+                            <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded font-bold text-xs">-</button>
+                            <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                            <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded font-bold text-xs">+</button>
+                        </div>
+                        <span class="font-bold text-sm text-slate-700 w-16 text-right">¥${itemTotal.toLocaleString()}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('cart-total').innerText = total.toLocaleString();
+            document.getElementById('checkout-btn').disabled = false;
+            calculateChange();
+        }
+
+        // お釣り計算機能
+        function quickCash(amount) {
+            const total = getCartTotal();
+            const input = document.getElementById('cash-input');
+            if (amount === 'exact') {
+                input.value = total;
+            } else {
+                input.value = amount;
+            }
+            calculateChange();
+        }
+
+        function getCartTotal() {
+            return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        }
+
+        function calculateChange() {
+            const total = getCartTotal();
+            const cashInput = document.getElementById('cash-input').value;
+            const cash = Number(cashInput);
+            const changeDisplay = document.getElementById('change-display');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                changeDisplay.innerText = '¥0';
+                changeDisplay.className = 'text-xl font-black text-slate-800';
+                return;
+            }
+
+            const change = cash - total;
+
+            if (!cashInput.trim() || !Number.isSafeInteger(cash) || cash < 0) {
+                changeDisplay.innerText = '¥0';
+                changeDisplay.className = 'text-xl font-black text-slate-800';
+                checkoutBtn.disabled = true;
+            } else if (change < 0) {
+                changeDisplay.innerText = `不足 ¥${Math.abs(change).toLocaleString()}`;
+                changeDisplay.className = 'text-lg font-black text-rose-500';
+                checkoutBtn.disabled = true;
+            } else {
+                changeDisplay.innerText = `¥${change.toLocaleString()}`;
+                changeDisplay.className = 'text-xl font-black text-emerald-600';
+                checkoutBtn.disabled = false;
+            }
+        }
+
+        // 会計確定処理
+        function processCheckout() {
+            const total = getCartTotal();
+            const cashText=document.getElementById('cash-input').value;
+            const cash=Number(cashText);
+
+            if (!cart.length || cart.some(i=>{const p=products.find(p=>p.id===i.id);return !p||p.stock<i.qty||p.price!==i.price;})) {showToast('商品または在庫を確認して、カートを入れ直してください。','warning');return;}
+            if (!cashText.trim() || cash < total || !Number.isSafeInteger(cash)) {
+                showToast('お預かり金額が不足しています', 'warning');
+                return;
+            }
+
+            // 在庫更新 & 売上数加算
+            cart.forEach(cartItem => {
+                const product = products.find(p => p.id === cartItem.id);
+                if (product) {
+                    product.stock -= cartItem.qty;
+                    product.sold += cartItem.qty;
+                }
+            });
+
+            // 取引記録作成
+            const transaction = {
+                id: 'TX-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2)),
+                timestamp: new Date().toISOString(),
+                items: cart.map(x=>({...x})),
+                total: total,
+                cash: cash,
+                change: cash - total
+            };
+
+            salesHistory.unshift(transaction);
+            if(saveData())showToast(`会計完了！ お釣り: ¥${(cash - total).toLocaleString()}`, 'success');
+
+            // 画面クリア
+            clearCart();
+            renderProducts();
+        }
+
+        // --- 2. ダッシュボード・集計機能 ---
+
+        function renderDashboard() {
+            // KPIs
+            const totalSales = salesHistory.reduce((sum, tx) => sum + tx.total, 0);
+            const orderCount = salesHistory.length;
+            const totalItems = salesHistory.reduce((sum, tx) => {
+                return sum + tx.items.reduce((iSum, item) => iSum + item.qty, 0);
+            }, 0);
+            const avgValue = orderCount > 0 ? Math.round(totalSales / orderCount) : 0;
+
+            document.getElementById('stat-total-sales').innerText = totalSales.toLocaleString();
+            document.getElementById('stat-order-count').innerText = orderCount;
+            document.getElementById('stat-item-count').innerText = totalItems;
+            document.getElementById('stat-avg-value').innerText = avgValue.toLocaleString();
+
+            // Render Chart
+            renderChart();
+
+            // Render Recent Transactions
+            renderRecentSales();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // 集計: 商品ごとの合計売上金額
+            const productSalesMap = Object.create(null);
+            products.forEach(p => productSalesMap[p.name] = 0);
+
+            salesHistory.forEach(tx => {
+                tx.items.forEach(item => {
+                    if (productSalesMap[item.name] !== undefined) {
+                        productSalesMap[item.name] += (item.price * item.qty);
+                    } else {
+                        productSalesMap[item.name] = (item.price * item.qty);
+                    }
+                });
+            });
+
+            const labels = Object.keys(productSalesMap);
+            const data = Object.values(productSalesMap);
+
+            if (salesChartInstance) {
+                salesChartInstance.destroy();
+            }
+
+            salesChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#6366f1', '#ec4899', '#f59e0b', '#10b981', '#8b5cf6', '#3b82f6'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        function renderRecentSales() {
+            const container = document.getElementById('recent-sales-list');
+            container.innerHTML = '';
+
+            if (salesHistory.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">まだ取引履歴はありません</p>';
+                return;
+            }
+
+            salesHistory.slice(0, 15).forEach(tx => {
+                const date = new Date(tx.timestamp);
+                const timeStr = date.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+                const itemsSummary = tx.items.map(i => `${i.name}×${i.qty}`).join(', ');
+
+                const div = document.createElement('div');
+                div.className = 'p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl flex justify-between items-center transition border border-slate-100';
+                div.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded">${timeStr}</span>
+                            <span class="text-xs font-bold text-slate-700">¥${tx.total.toLocaleString()}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate max-w-[180px] mt-0.5">${escapeHtml(itemsSummary)}</p>
+                    </div>
+                    <button onclick="refundTransaction('${tx.id}')" class="text-xs text-rose-500 hover:text-rose-700 p-1 font-bold" title="取消">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // 取引取消（返金・在庫戻し）
+        function refundTransaction(txId) {
+            if (!confirm('この取引を取り消して在庫を戻しますか？')) return;
+
+            const txIndex = salesHistory.findIndex(tx => tx.id === txId);
+            if (txIndex === -1) return;
+
+            const tx = salesHistory[txIndex];
+
+            // 在庫と売上数の復元
+            tx.items.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                if (product) {
+                    product.stock += item.qty;
+                    product.sold = Math.max(0,product.sold-item.qty);
+                }
+            });
+
+            salesHistory.splice(txIndex, 1);
+            saveData();
+            showToast('取引を取り消しました', 'info');
+            
+            renderDashboard();
+            renderProducts();
+        }
+
+        // CSV出力機能（生徒の振り返り・分析用）
+        function downloadCSV() {
+            if (salesHistory.length === 0) {
+                showToast('出力する取引データがありません', 'warning');
+                return;
+            }
+
+            let csvContent = "\uFEFF日時,取引ID,購入商品,合計金額(円),預かり金額(円),お釣り(円)\n";
+
+            salesHistory.forEach(tx => {
+                const date = new Date(tx.timestamp).toLocaleString('ja-JP');
+                const itemsStr = tx.items.map(i => `${i.name}(${i.qty}個)`).join(' / ');
+                csvContent += [csvCell(date),csvCell(tx.id),csvCell(itemsStr),tx.total,tx.cash,tx.change].join(",")+"\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `学園祭売上データ_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);setTimeout(()=>URL.revokeObjectURL(url),1000);
+        }
+
+        // --- 3. 在庫・商品管理機能 ---
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventory-table-body');
+            tbody.innerHTML = '';
+
+            products.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid ${cleanIcon(p.icon)} text-indigo-500"></i> ${escapeHtml(p.name)}
+                    </td>
+                    <td class="p-4 font-semibold">¥${p.price.toLocaleString()}</td>
+                    <td class="p-4">
+                        <span class="font-extrabold ${p.stock <= 5 ? 'text-rose-600' : 'text-slate-700'}">${p.stock} 個</span>
+                    </td>
+                    <td class="p-4 text-slate-500 font-medium">${p.sold} 個</td>
+                    <td class="p-4 text-center">
+                        <div class="inline-flex gap-1">
+                            <button onclick="addStock('${p.id}', 10)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded">+10</button>
+                            <button onclick="addStock('${p.id}', 30)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded">+30</button>
+                        </div>
+                    </td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="editProduct('${p.id}')" class="text-slate-400 hover:text-indigo-600 font-bold text-xs">編集</button>
+                        <button onclick="deleteProduct('${p.id}')" class="text-slate-400 hover:text-rose-600 font-bold text-xs">削除</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addStock(productId, count) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                product.stock += count;
+                saveData();
+                renderInventoryTable();
+                renderProducts();
+                showToast(`${product.name} の在庫を ${count}個 補充しました`, 'success');
+            }
+        }
+
+        // 商品登録・編集モーダル処理
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('product-modal');
+            const form = document.getElementById('product-form');
+            form.reset();
+
+            if (productId) {
+                const product = products.find(p => p.id === productId);
+                document.getElementById('modal-title').innerText = '商品を編集';
+                document.getElementById('prod-id').value = product.id;
+                document.getElementById('prod-name').value = product.name;
+                document.getElementById('prod-price').value = product.price;
+                document.getElementById('prod-stock').value = product.stock;
+                document.getElementById('prod-icon').value = product.icon;
+            } else {
+                document.getElementById('modal-title').innerText = '新規商品を追加';
+                document.getElementById('prod-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('prod-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const price = Number(document.getElementById('prod-price').value);
+            const stock = Number(document.getElementById('prod-stock').value);
+            const icon = cleanIcon(document.getElementById('prod-icon').value);
+            if(!name||name.length>100||!intOk(price)||!intOk(stock)){showToast('商品名・価格・在庫を確認してください。','warning');return;}
+            if(cart.some(x=>x.id===id))clearCart();
+
+            if (id) {
+                // Edit
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    product.name = name;
+                    product.price = price;
+                    product.stock = stock;
+                    product.icon = icon;
+                }
+            } else {
+                // Add New
+                const newProduct = {
+                    id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2),
+                    name, price, stock,
+                    sold: 0,
+                    icon
+                };
+                products.push(newProduct);
+            }
+
+            saveData();
+            closeProductModal();
+            renderProducts();
+            renderInventoryTable();
+            showToast('商品を保存しました', 'success');
+        }
+
+        function editProduct(id) {
+            openProductModal(id);
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('この商品を削除してもよろしいですか？')) return;
+            if(salesHistory.some(tx=>tx.items.some(i=>i.id===id))){showToast('売上記録がある商品は削除できません。','warning');return;}
+            if(cart.some(i=>i.id===id))clearCart();
+            products = products.filter(p => p.id !== id);
+            saveData();
+            renderInventoryTable();
+            renderProducts();
+            showToast('商品を削除しました', 'info');
+        }
+
+        // デモデータ読み込み & 全消去
+        function loadDemoData() {
+            if (!confirm('現在のデータをリセットしてデモデータを読み込みますか？')) return;
+            products = DEFAULT_PRODUCTS.map(x=>({...x}));
+            salesHistory = [];
+            saveData();
+            location.reload();
+        }
+
+        function resetAllData() {
+            if (!confirm('すべての売上・商品データを消去しますか？この操作は元に戻せません。')) return;
+            products=[];salesHistory=[];clearCart();saveData();renderProducts();renderInventoryTable();renderDashboard();
+        }
+
+        // UI トースト通知
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else if (type === 'warning') {
+                toastIcon.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-indigo-400 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
