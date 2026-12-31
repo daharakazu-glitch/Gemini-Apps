@@ -27,7 +27,7 @@ SOFTWARE.
 --> 
   <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>小4えいご☆ハッピー・スピーキング！ オリジナル教材版</title>
   <style>
@@ -132,6 +132,23 @@ SOFTWARE.
       background-color: #fdf2f8;
     }
   </style>
+<script defer src="audio-recorded-20270101/happy-01.js"></script>
+<script defer src="audio-recorded-20270101/happy-02.js"></script>
+<script defer src="audio-recorded-20270101/happy-03.js"></script>
+<script defer src="audio-recorded-20270101/happy-04.js"></script>
+<script defer src="audio-recorded-20270101/happy-05.js"></script>
+<script defer src="audio-recorded-20270101/happy-06.js"></script>
+<script defer src="audio-recorded-20270101/happy-07.js"></script>
+<script defer src="audio-recorded-20270101/happy-08.js"></script>
+<script defer src="audio-recorded-20270101/happy-09.js"></script>
+<script defer src="audio-recorded-20270101/happy-10.js"></script>
+<script defer src="audio-recorded-20270101/happy-11.js"></script>
+<script defer src="audio-recorded-20270101/happy-12.js"></script>
+<script defer src="audio-recorded-20270101/happy-13.js"></script>
+<script defer src="audio-recorded-20270101/happy-14.js"></script>
+<script defer src="audio-recorded-20270101/happy-15.js"></script>
+<script defer src="audio-recorded-20270101/happy-16.js"></script>
+<!-- Audio pack files must accompany this HTML; see audio-recorded-20270101/README.md. -->
 </head>
 <body class="text-slate-800 pb-12">
 
@@ -187,7 +204,7 @@ SOFTWARE.
           <span class="font-extrabold text-sky-900 flex items-center gap-1">
             <span>🔊</span> 音声モード:
           </span>
-          <button onclick="openAudioHelpModal()" class="btn-bouncy bg-white text-sky-800 font-extrabold px-2.5 py-1 rounded-xl border border-sky-300">端末・ブラウザ音声（設定）</button>
+          <button onclick="openAudioHelpModal()" class="btn-bouncy bg-white text-sky-800 font-extrabold px-2.5 py-1 rounded-xl border border-sky-300">AI収録音声（米国英語）</button>
           <button onclick="runQuickSoundCheck()" class="btn-bouncy bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-2.5 py-1 rounded-xl shadow-sm flex items-center gap-1">
             <span>🎵</span>
             <span>音が鳴るかテストする</span>
@@ -534,14 +551,12 @@ SOFTWARE.
 
         <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
           <div class="font-extrabold text-sky-900 mb-1">② 音声のしくみ</div>
-          <p class="text-xs text-slate-600">お手本は端末・ブラウザの英語音声を使います。音声によってはブラウザのオンライン音声サービスが使われます。音が出ない場合は英語ボイスと音量を確認してください。</p>
+          <p class="text-xs text-slate-600">米国英語の自然なAI音声をあらかじめ収録しています。英語のお手本を押すと再生され、ゆっくり聞くときも声の高さが保たれます。ログインやAPIキーは不要です。</p>
         </div>
-        <!-- ステップ3: 英語ボイスの種類選択 -->
         <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
-          <div class="font-extrabold text-amber-900 mb-1">③ ブラウザの英語ボイスをえらぶ</div>
-          <select id="voiceSelectorDropdown" onchange="onVoiceSelectChange()" class="w-full bg-white border-2 border-amber-300 rounded-xl px-3 py-2 font-bold text-slate-700 text-xs sm:text-sm">
-            <option value="">自動選択（おすすめの英語ボイス）</option>
-          </select>
+          <div class="font-extrabold text-amber-900 mb-1">③ 収録音声の試聴</div>
+          <p class="text-xs text-slate-600">Kokoroによる英語のAI音声です。収録済み音声の再生に、発声した声や個人情報を送信することはありません。</p>
+          <button onclick="speakEngineDispatch('Hello! Let\'s try!',1.0,false)" class="btn-bouncy bg-white text-sky-800 font-extrabold px-3 py-2 rounded-xl border-2 border-sky-300 mt-2">🔊 この声を試す</button>
         </div>
       </div>
 
@@ -1424,6 +1439,9 @@ SOFTWARE.
     // Published version uses browser speech synthesis only.
     let selectedVoiceURI = "";
     let currentCloudAudio = null;
+    const recordedSpeechPlayer = new Audio();
+    recordedSpeechPlayer.preload = "none";
+    let recordedPlaybackId=0;
     let highlightTimerIds = [];
     let speechWatchdogTimer = null;
 
@@ -1485,32 +1503,7 @@ SOFTWARE.
       }
     }
 
-    function initVoicesList() {
-      if (!("speechSynthesis" in window)) return;
-      const populate = () => {
-        const voices = window.speechSynthesis.getVoices() || [];
-        const select = document.getElementById("voiceSelectorDropdown");
-        if (!select) return;
-        const currentVal = select.value;
-        select.innerHTML = '<option value="">自動選択（おすすめの英語ボイス）</option>';
-        const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-        enVoices.forEach(v => {
-          const opt = document.createElement("option");
-          opt.value = v.voiceURI;
-          opt.textContent = `${v.name} (${v.lang})${v.localService ? "・端末内" : "・オンライン音声"}`;
-          select.appendChild(opt);
-        });
-        if (currentVal) select.value = currentVal;
-      };
-      populate();
-      window.speechSynthesis.onvoiceschanged = populate;
-    }
-
-    function onVoiceSelectChange() {
-      const select = document.getElementById("voiceSelectorDropdown");
-      selectedVoiceURI = select ? select.value : "";
-      speakText("Hello! Let's try!", 1.0);
-    }
+    function initVoicesList() {}
 
     function loadProgress() {
       try {
@@ -1596,6 +1589,7 @@ SOFTWARE.
     }
 
     function selectUnit(unitIdx) {
+      stopAllSpeech();
       stopActiveRecordingIfAny();
       currentUnitIndex = unitIdx;
       currentPhraseIndex = 0;
@@ -1664,6 +1658,7 @@ SOFTWARE.
     }
 
     function selectPhrase(phraseIdx) {
+      stopAllSpeech();
       stopActiveRecordingIfAny();
       currentPhraseIndex = phraseIdx;
       currentSwapIndex = 0;
@@ -1790,27 +1785,6 @@ SOFTWARE.
     // =========================================================================
     // 5. お手本音声の再生（確実な発話：Web Speech バグ対策 ＋ 予備クラウド音声フォールバック）
     // =========================================================================
-    function getBestEnglishVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || voices.length === 0) return null;
-
-      if (selectedVoiceURI) {
-        const found = voices.find(v => v.voiceURI === selectedVoiceURI);
-        if (found) return found;
-      }
-
-      // 聞き取りやすい英語ボイスを優先選択
-      return (
-        voices.find(v => v.lang === "en-US" && v.localService) ||
-        voices.find(v => v.lang === "en-US" && (v.name.includes("Samantha") || v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Ava") || v.name.includes("Alex"))) ||
-        voices.find(v => v.lang === "en-US" && v.localService) ||
-        voices.find(v => v.lang === "en-US") ||
-        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) ||
-        null
-      );
-    }
-
     function clearSpeechTimersAndHighlights() {
       highlightTimerIds.forEach(clearTimeout);
       highlightTimerIds = [];
@@ -1825,6 +1799,7 @@ SOFTWARE.
     }
 
     function stopAllSpeech() {
+      recordedPlaybackId++;
       clearSpeechTimersAndHighlights();
       if (currentCloudAudio) {
         try {
@@ -1842,13 +1817,13 @@ SOFTWARE.
       }
     }
 
-    function startWordHighlightSchedule(text, rate, onComplete) {
+    function startWordHighlightSchedule(text, rate, onComplete, durationSeconds) {
       const badge = document.getElementById("speakingStatusBadge");
       if (badge) badge.classList.remove("opacity-0");
 
       const wordSpans = document.querySelectorAll("#englishPhraseDisplay .word-token");
       const words = text.split(" ");
-      const approxDurationMs = Math.max(900, (text.length * 72) / rate);
+      const approxDurationMs = Number.isFinite(durationSeconds) ? durationSeconds * 1000 / rate : Math.max(900, (text.length * 72) / rate);
       const stepMs = approxDurationMs / Math.max(words.length, 1);
 
       words.forEach((_, idx) => {
@@ -1872,30 +1847,28 @@ SOFTWARE.
       const text = activeData.en;
 
       // まずボタンクリックの合図音（ポロン♪）を鳴らしてAudioContextを確実に有効化
-      playStartCueChime();
       speakEngineDispatch(text, rate, true);
     }
 
     // 単語チップや個別ワードの再生
     function speakText(wordText, rate = 0.95) {
-      playPopSound(660);
       speakEngineDispatch(wordText, rate, false);
     }
 
     function speakEngineDispatch(text, rate=1.0, highlightWords=false) {
       stopAllSpeech();
-      if (!("speechSynthesis" in window)) {updateSoundStatus("このブラウザでは読み上げに対応していません。"); return;}
+      const ticket=recordedPlaybackId;
+      const track=window.RECORDED_SPEECH?.[text];
+      if(!track){updateSoundStatus("音声を読み込んでいます。少し待ってからもう一度押してね。");return;}
+      const audio=recordedSpeechPlayer;
+      currentCloudAudio=audio;
+      audio.onplaying=()=>{if(ticket!==recordedPlaybackId)return;updateSoundStatus("🔊 お手本を再生中");if(highlightWords){clearSpeechTimersAndHighlights();startWordHighlightSchedule(text,rate,null,audio.duration);}};
+      audio.onended=()=>{if(ticket!==recordedPlaybackId)return;clearSpeechTimersAndHighlights();updateSoundStatus("お手本の再生が終わりました。");};
+      audio.onerror=()=>{if(ticket!==recordedPlaybackId)return;clearSpeechTimersAndHighlights();updateSoundStatus("音声を再生できませんでした。もう一度押してね。");};
       try {
-        const utter = new SpeechSynthesisUtterance(text);
-        const voice=getBestEnglishVoice(); if (voice) utter.voice=voice;
-        utter.lang=voice?.lang||"en-US"; utter.rate=rate; utter.pitch=1.05;
-        window.currentUtterance=utter;
-        utter.onstart=()=>{updateSoundStatus("🔊 お手本を再生中"); if(highlightWords) startWordHighlightSchedule(text,rate);};
-        utter.onend=()=>{clearSpeechTimersAndHighlights(); updateSoundStatus("お手本の再生が終わりました。");};
-        utter.onerror=()=>{clearSpeechTimersAndHighlights(); updateSoundStatus("音声設定を確認してね。");};
-        window.speechSynthesis.speak(utter);
-        window.speechSynthesis.resume();
-      } catch(e) {updateSoundStatus("音声を再生できませんでした。");}
+        audio.src=track;audio.playbackRate=rate;audio.preservesPitch=true;audio.webkitPreservesPitch=true;
+        audio.play().catch(()=>audio.onerror());
+      } catch(e){audio.onerror();}
     }
 
     function updateSoundStatus(msg) {
@@ -1904,11 +1877,8 @@ SOFTWARE.
     }
 
     function runQuickSoundCheck() {
-      updateSoundStatus("🔔 ピロリン♪のあとに「Hello!」が聞こえるかチェック中...");
-      playSuccessChime();
-      setTimeout(() => {
-        speakEngineDispatch("Hello! Let's play!", 1.0, false);
-      }, 380);
+      updateSoundStatus("🔊 AI収録音声のテスト中...");
+      speakEngineDispatch("Hello! Let's play!", 1.0, false);
     }
 
     function testBeepAndVoice() {

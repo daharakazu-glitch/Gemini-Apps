@@ -27,7 +27,7 @@ SOFTWARE.
 --> 
     <meta charset="UTF-8">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>中学生向け！イラスト＆音声で覚える英語の不規則動詞マスター</title>
     <style>
@@ -73,6 +73,34 @@ SOFTWARE.
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
+<script defer src="audio-recorded-20270101/irregular-01.js"></script>
+<script defer src="audio-recorded-20270101/irregular-02.js"></script>
+<script defer src="audio-recorded-20270101/irregular-03.js"></script>
+<script defer src="audio-recorded-20270101/irregular-04.js"></script>
+<script defer src="audio-recorded-20270101/irregular-05.js"></script>
+<script defer src="audio-recorded-20270101/irregular-06.js"></script>
+<script defer src="audio-recorded-20270101/irregular-07.js"></script>
+<script defer src="audio-recorded-20270101/irregular-08.js"></script>
+<script defer src="audio-recorded-20270101/irregular-09.js"></script>
+<script defer src="audio-recorded-20270101/irregular-10.js"></script>
+<script defer src="audio-recorded-20270101/irregular-11.js"></script>
+<script defer src="audio-recorded-20270101/irregular-12.js"></script>
+<script defer src="audio-recorded-20270101/irregular-13.js"></script>
+<script defer src="audio-recorded-20270101/irregular-14.js"></script>
+<script defer src="audio-recorded-20270101/irregular-15.js"></script>
+<script defer src="audio-recorded-20270101/irregular-16.js"></script>
+<script defer src="audio-recorded-20270101/irregular-17.js"></script>
+<script defer src="audio-recorded-20270101/irregular-18.js"></script>
+<script defer src="audio-recorded-20270101/irregular-19.js"></script>
+<script defer src="audio-recorded-20270101/irregular-20.js"></script>
+<script defer src="audio-recorded-20270101/irregular-21.js"></script>
+<script defer src="audio-recorded-20270101/irregular-22.js"></script>
+<script defer src="audio-recorded-20270101/irregular-23.js"></script>
+<script defer src="audio-recorded-20270101/irregular-24.js"></script>
+<script defer src="audio-recorded-20270101/irregular-25.js"></script>
+<script defer src="audio-recorded-20270101/irregular-26.js"></script>
+<script defer src="audio-recorded-20270101/irregular-27.js"></script>
+<!-- Audio pack files must accompany this HTML; see audio-recorded-20270101/README.md. -->
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -105,7 +133,7 @@ SOFTWARE.
                     <!-- Voice Settings Toggle Button -->
                     <button onclick="toggleVoicePanel()" id="voicePanelToggleBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 border border-indigo-200 hover:border-indigo-400 shadow-sm transition">
                         <span>🎙️</span>
-                        <span id="currentVoiceBadgeText">🔊 英語音声：端末のボイス</span>
+                        <span id="currentVoiceBadgeText">🔊 AI収録音声（米国英語）</span>
                         <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                     </button>
 
@@ -127,23 +155,9 @@ SOFTWARE.
             <!-- Collapsible Voice Studio Panel -->
             <div id="voiceConfigPanel" class="mt-3 pt-3 border-t border-slate-200 bg-gradient-to-r from-indigo-50/70 via-white to-purple-50/70 rounded-2xl p-3.5 border shadow-inner">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div class="text-xs font-extrabold text-slate-700">🎙️ 端末・ブラウザの英語音声（APIキー不要）</div>
+                    <div class="text-xs font-extrabold text-slate-700">🎙️ AI収録音声・米国英語（APIキー不要）</div>
                     <!-- Voice Selector Controls -->
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                        <!-- Browser Voice Selector -->
-                        <div id="browserVoiceSelectorWrap" class="flex flex-wrap items-center gap-2">
-                            <label for="browserVoiceSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">英語ボイス:</label>
-                            <select id="browserVoiceSelect" onchange="handleBrowserVoiceChange()" class="text-xs font-bold bg-white border border-slate-300 text-slate-800 rounded-xl px-3 py-1.5 shadow-sm max-w-[240px] focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <!-- Populated dynamically -->
-                            </select>
-                            <label for="browserPitchSelect" class="text-xs font-bold text-slate-600 whitespace-nowrap ml-1">声の高さ:</label>
-                            <select id="browserPitchSelect" onchange="handleBrowserPitchChange()" class="text-xs font-bold bg-white border border-slate-300 text-slate-700 rounded-xl px-2 py-1.5 shadow-sm">
-                                <option value="1.0">標準</option>
-                                <option value="1.12">やや高め (明るい)</option>
-                                <option value="0.9">やや低め (落ち着き)</option>
-                            </select>
-                        </div>
-
                         <!-- Speed Selector -->
                         <div class="flex items-center bg-white px-2 py-1 rounded-xl border border-slate-200 shadow-sm">
                             <span class="text-[11px] font-bold text-slate-500 mr-1.5">速度:</span>
@@ -159,7 +173,7 @@ SOFTWARE.
                     </div>
                 </div>
                 <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-                    <span id="voiceEngineHelpText">💡 公開版はGemini専用TTSではなく、端末・ブラウザの英語音声を使います。一部の合成音声はブラウザの提供するオンライン音声です。</span>
+                    <span id="voiceEngineHelpText">💡 Kokoroによる米国英語の自然なAI音声を事前収録。単語、3形のリズム、120例文すべてに声が付きます。音声再生にログインやAPIキーは不要です。</span>
                     <button onclick="toggleVoicePanel()" class="text-indigo-600 font-bold hover:underline ml-2 whitespace-nowrap">パネルを閉じる ▲</button>
                 </div>
             </div>
@@ -389,7 +403,7 @@ SOFTWARE.
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-12">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div>💡 音声設定で端末・ブラウザの英語ボイス、速さ、高さを選べます。習得記録はこのブラウザに保存します。氏名などを入力しないでください。</div>
+            <div>💡 音声設定から収録音声の速さを選べます。習得記録はこのブラウザに保存します。氏名などを入力しないでください。</div>
             <div class="font-semibold text-slate-600">中学英語 不規則動詞 40選・120例文 イラストと音声</div>
         </div>
     </footer>
@@ -1239,7 +1253,7 @@ SOFTWARE.
         let isBlindMode = false;
         let speechRate = 1.0;
         let browserPitch = 1.0;
-        let voiceEngine = 'browser';
+        let voiceEngine = 'recorded';
         
         let selectedBrowserVoiceURI = '';
         let masteredSet = new Set();
@@ -1253,9 +1267,9 @@ SOFTWARE.
                 const prefs = JSON.parse(savedVoicePrefs);
 
 
-                if (prefs.selectedBrowserVoiceURI) selectedBrowserVoiceURI = prefs.selectedBrowserVoiceURI;
+                
                 if (prefs.speechRate) speechRate = prefs.speechRate;
-                if (prefs.browserPitch) browserPitch = prefs.browserPitch;
+                
             }
         } catch (e) {
             console.warn('Could not read localStorage', e);
@@ -1304,91 +1318,17 @@ SOFTWARE.
         // ============================================================================
         // 4. Hybrid Natural Audio System (Gemini TTS API + Curated Browser Voices)
         // ============================================================================
-        const audioCache = new Map();
-        let currentAudioObj = null;
-        let englishVoicesList = [];
-        let toastTimeout = null;
-        let isPlayingSequence = false;
-
+        const recordedPlayer=new Audio();
+        recordedPlayer.preload="none";
+        let currentAudioObj=null, activePlayback=null, toastTimeout=null, isPlayingSequence=false, sequenceEpoch=0;
         function toggleVoicePanel() {
             const panel = document.getElementById('voiceConfigPanel');
             panel.classList.toggle('hidden');
         }
 
-        function updateVoiceHeaderBadge() {
-            const badge = document.getElementById('currentVoiceBadgeText');
-            if (!badge) return;
-            const found = englishVoicesList.find(v => v.voiceURI === selectedBrowserVoiceURI);
-            const shortName = found ? found.name.replace(/Microsoft |Google |Apple /g, '').slice(0, 16) : '標準英語';
-            badge.textContent = `🔊 英語音声: ${shortName}`;
-        }
-        function setVoiceEngine() { voiceEngine = 'browser'; saveVoicePrefs(); }
-        function handleBrowserVoiceChange() {
-            selectedBrowserVoiceURI = document.getElementById('browserVoiceSelect').value;
-            saveVoicePrefs();
-            playVoiceSample();
-        }
-
-        function handleBrowserPitchChange() {
-            browserPitch = parseFloat(document.getElementById('browserPitchSelect').value) || 1.0;
-            saveVoicePrefs();
-        }
-
-        function playVoiceSample() {
-            speakEnglish("Hello! Let's master English verbs together. go, went, gone!", "🔊 ボイス試聴サンプル");
-        }
-
-        function scoreBrowserVoice(v) {
-            let score = 0;
-            const name = v.name || '';
-            const lang = v.lang || '';
-            if (lang === 'en-US') score += 30;
-            else if (lang === 'en-GB' || lang === 'en-AU' || lang === 'en-CA') score += 20;
-            else if (lang.startsWith('en')) score += 10;
-
-            if (v.localService) score += 60;
-            if (/Natural|Online|Neural|Premium|Enhanced|Siri/i.test(name)) score += 50;
-            if (/Google US English|Samantha|Ava|Allison|Victoria|Karen|Daniel|Arthur|Aaron|Nicky/i.test(name)) score += 35;
-            if (/Compact|espeak/i.test(name)) score -= 25;
-            return score;
-        }
-
-        function loadVoices() {
-            if (!('speechSynthesis' in window)) return;
-            const allVoices = window.speechSynthesis.getVoices();
-            const enVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-
-            enVoices.sort((a, b) => scoreBrowserVoice(b) - scoreBrowserVoice(a));
-            englishVoicesList = enVoices;
-
-            const selectEl = document.getElementById('browserVoiceSelect');
-            if (!selectEl) return;
-
-            if (enVoices.length === 0) {
-                selectEl.innerHTML = `<option value="">標準英語ボイス (Default)</option>`;
-                return;
-            }
-
-            if (!selectedBrowserVoiceURI || !enVoices.some(v => v.voiceURI === selectedBrowserVoiceURI)) {
-                selectedBrowserVoiceURI = enVoices[0].voiceURI;
-            }
-
-            selectEl.replaceChildren();
-            enVoices.forEach(v => {
-                const option = document.createElement('option');
-                option.value = v.voiceURI;
-                option.textContent = `${v.name} (${v.lang})${v.localService ? '・端末内' : '・オンライン音声'}`;
-                option.selected = v.voiceURI === selectedBrowserVoiceURI;
-                selectEl.appendChild(option);
-            });
-
-            updateVoiceHeaderBadge();
-        }
-
-        if ('speechSynthesis' in window) {
-            loadVoices();
-            window.speechSynthesis.onvoiceschanged = loadVoices;
-        }
+        function updateVoiceHeaderBadge() {document.getElementById('currentVoiceBadgeText').textContent='🔊 AI収録音声（米国英語）';}
+        function setVoiceEngine(){voiceEngine='recorded';saveVoicePrefs();}
+        function playVoiceSample(){speakEnglish("Hello! Let's master English verbs together. go, went, gone!","🔊 ボイス試聴サンプル");}
 
         function setSpeechRate(rate) {
             speechRate = rate;
@@ -1437,67 +1377,34 @@ SOFTWARE.
             }, 5000);
         }
 
-        function stopSpeech() {
-            isPlayingSequence = false;
-            if (currentAudioObj) {
-                currentAudioObj.pause();
-                currentAudioObj.currentTime = 0;
-                currentAudioObj = null;
-            }
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            const toast = document.getElementById('speechToast');
-            toast.classList.add('hidden');
-            toast.classList.remove('flex');
+        function cancelRecorded() {
+            if(activePlayback){const finish=activePlayback.finish;activePlayback=null;recordedPlayer.onended=recordedPlayer.onerror=recordedPlayer.onplaying=null;recordedPlayer.pause();finish(false);}
+            currentAudioObj=null;
         }
-
-        function playWithBrowserSpeech(text, displayLabel = null, isChant = false) {
-            return new Promise(resolve => {
-                if (!('speechSynthesis' in window)) {
-                    showSpeechToast('音声非対応', 'このブラウザでは読み上げ機能を利用できません。');
-                    resolve();
-                    return;
-                }
-                window.speechSynthesis.cancel();
-                const chosenVoice = englishVoicesList.find(v => v.voiceURI === selectedBrowserVoiceURI) || englishVoicesList[0] || null;
-                showSpeechToast(displayLabel || text, `💻 内蔵ボイス: ${chosenVoice ? chosenVoice.name.replace(/Microsoft |Google /g, '') : 'English'}`, false);
-
-                if (isChant && text.includes(',')) {
-                    const parts = text.split(',').map(s => s.trim()).filter(Boolean);
-                    let idx = 0;
-                    const speakNextPart = () => {
-                        if (idx >= parts.length) {
-                            resolve();
-                            return;
-                        }
-                        const u = new SpeechSynthesisUtterance(parts[idx]);
-                        u.lang = chosenVoice ? chosenVoice.lang : 'en-US';
-                        if (chosenVoice) u.voice = chosenVoice;
-                        u.rate = speechRate;
-                        u.pitch = browserPitch;
-                        u.onend = () => {
-                            idx++;
-                            setTimeout(speakNextPart, 160);
-                        };
-                        u.onerror = () => resolve();
-                        window.speechSynthesis.speak(u);
-                    };
-                    speakNextPart();
-                } else {
-                    const utter = new SpeechSynthesisUtterance(text);
-                    utter.lang = chosenVoice ? chosenVoice.lang : 'en-US';
-                    if (chosenVoice) utter.voice = chosenVoice;
-                    utter.rate = speechRate;
-                    utter.pitch = browserPitch;
-                    utter.onend = () => resolve();
-                    utter.onerror = () => resolve();
-                    window.speechSynthesis.speak(utter);
-                }
+        function stopSpeech() {
+            sequenceEpoch++;isPlayingSequence=false;cancelRecorded();
+            const b=document.getElementById('playAllBtn');if(b)b.innerHTML='<span>🎵</span> <span>連続リズム再生</span>';
+            const toast=document.getElementById('speechToast');toast.classList.add('hidden');toast.classList.remove('flex');
+        }
+        function playRecorded(text, displayLabel=null) {
+            cancelRecorded();
+            const clip=window.RECORDED_SPEECH?.[text];
+            if(!clip){showSpeechToast(displayLabel||text,'音声を読み込み中です。少し待ってからもう一度押してください。');return Promise.resolve(false);}
+            return new Promise(resolve=>{
+                const playback={finish:resolve};activePlayback=playback;
+                currentAudioObj=recordedPlayer;
+                const complete=(ok)=>{if(activePlayback!==playback)return;activePlayback=null;currentAudioObj=null;recordedPlayer.onended=recordedPlayer.onerror=recordedPlayer.onplaying=null;resolve(ok);};
+                recordedPlayer.onplaying=()=>{if(activePlayback===playback)showSpeechToast(displayLabel||text,'🎙️ AI収録音声を再生中');};
+                recordedPlayer.onended=()=>complete(true);
+                recordedPlayer.onerror=()=>{showSpeechToast(displayLabel||text,'音声を再生できませんでした。もう一度押してください。');complete(false);};
+                showSpeechToast(displayLabel||text,'米国英語 AI収録音声を準備中');
+                try{
+                    recordedPlayer.src=clip;recordedPlayer.playbackRate=speechRate;recordedPlayer.preservesPitch=true;recordedPlayer.webkitPreservesPitch=true;
+                    recordedPlayer.play().catch(()=>{if(activePlayback===playback)recordedPlayer.onerror();});
+                }catch(e){recordedPlayer.onerror();}
             });
         }
-
-        async function speakEnglish(text, displayLabel = null, isChant = false) { return await playWithBrowserSpeech(text, displayLabel, isChant); }
+        async function speakEnglish(text, displayLabel=null, isChant=false){stopSpeech();return await playRecorded(text,displayLabel);}
 
         function speakVerbChant(verbId) {
             const v = VERBS_DATA.find(item => item.id === verbId);
@@ -1522,42 +1429,29 @@ SOFTWARE.
         }
 
         async function speakAllVerbExamples(verbId) {
-            const v = VERBS_DATA.find(item => item.id === verbId);
-            if (!v) return;
-            isPlayingSequence = true;
-            for (let i = 0; i < v.examples.length; i++) {
-                if (!isPlayingSequence) break;
-                const ex = v.examples[i];
-                await speakEnglish(ex.en, `📖 [${ex.tense}] ${ex.en}`);
-                if (!isPlayingSequence) break;
-                await new Promise(r => setTimeout(r, 380));
+            const v=VERBS_DATA.find(item=>item.id===verbId);if(!v)return;
+            stopSpeech();const seq=sequenceEpoch;isPlayingSequence=true;
+            for(let i=0;i<v.examples.length;i++){
+                if(seq!==sequenceEpoch)break;
+                setCardPreviewExample(verbId,i);
+                const ex=v.examples[i];
+                if(!await playRecorded(ex.en,`📖 [${ex.tense}] ${ex.en}`))break;
+                if(seq!==sequenceEpoch)break;await new Promise(r=>setTimeout(r,300));
             }
-            isPlayingSequence = false;
+            if(seq===sequenceEpoch)isPlayingSequence=false;
         }
-
         async function playAllChants() {
-            const filtered = getFilteredVerbs();
-            if (filtered.length === 0) return;
-
-            if (isPlayingSequence) {
-                stopSpeech();
-                return;
+            if(isPlayingSequence){stopSpeech();return;}
+            const filtered=getFilteredVerbs();if(!filtered.length)return;
+            stopSpeech();const seq=sequenceEpoch;isPlayingSequence=true;
+            document.getElementById('playAllBtn').innerHTML='<span>■</span> <span>停止</span>';
+            for(let i=0;i<filtered.length;i++){
+                if(seq!==sequenceEpoch)break; const v=filtered[i];
+                const text=v.id==='read'?'read, red, red':`${v.base}, ${v.past}, ${v.pp}`;
+                if(!await playRecorded(text,`🎵 [${i+1}/${filtered.length}] ${v.base} - ${v.past} - ${v.pp}`))break;
+                if(seq!==sequenceEpoch)break;await new Promise(r=>setTimeout(r,320));
             }
-            isPlayingSequence = true;
-
-            for (let i = 0; i < filtered.length; i++) {
-                if (!isPlayingSequence) break;
-                const v = filtered[i];
-                const spokenText = v.id === 'read' ? 'read, red, red' : `${v.base}, ${v.past}, ${v.pp}`;
-                await speakEnglish(
-                    spokenText,
-                    `🎵 [${i + 1}/${filtered.length}] ${v.base} - ${v.past} - ${v.pp} (${v.meaning})`,
-                    true
-                );
-                if (!isPlayingSequence) break;
-                await new Promise(r => setTimeout(r, 450));
-            }
-            isPlayingSequence = false;
+            if(seq===sequenceEpoch)stopSpeech();
         }
 
         // ============================================================================
@@ -2386,21 +2280,6 @@ SOFTWARE.
             speakEnglish(ex.en, `📖 [${ex.tense}] ${ex.en}`);
         };
 
-        speakAllVerbExamples = async function(verbId) {
-            const v = VERBS_DATA.find(item => item.id === verbId);
-            if (!v) return;
-            isPlayingSequence = true;
-            for (let i = 0; i < v.examples.length; i++) {
-                if (!isPlayingSequence) break;
-                setCardPreviewExample(verbId, i);
-                const ex = v.examples[i];
-                await speakEnglish(ex.en, `📖 [${ex.tense}] ${ex.en}`);
-                if (!isPlayingSequence) break;
-                await new Promise(r => setTimeout(r, 380));
-            }
-            isPlayingSequence = false;
-        };
-
         // Override renderStudyGrid to show sentence-specific illustrations for every example and synchronized card preview
         renderStudyGrid = function() {
             const grid = document.getElementById('verbsGrid');
@@ -2556,9 +2435,10 @@ SOFTWARE.
             }
         };
 
+        window.addEventListener("pagehide",stopSpeech);
         window.onload = function () {
             // Public edition uses only the browser speech synthesis API.
-            document.getElementById('browserPitchSelect').value = String(browserPitch);
+            // Fixed recorded voice; speed remains adjustable.
             setVoiceEngine(voiceEngine);
             setSpeechRate(speechRate);
             updateFilterCounts();
